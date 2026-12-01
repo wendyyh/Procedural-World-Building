@@ -282,7 +282,7 @@ export function ParcelStudio({ history, dispatch, center, settings, season, save
         ? <><i className="fern-scale" /> Fern growth · low to high</>
         : <><i /> More shade{field.some(c => c.difference < 0) && ' · Gold = more light'}</>}</div>}
     </section>
-    {garden && <aside className="parcel-guide"><strong>Field notes</strong><span>{gardenNote(clock.running ? clock.time : visibleTiles[0].snapshot.year, visit)}</span></aside>}
+    {garden && <aside className="parcel-guide"><strong>Field notes</strong><span>{gardenNote(clock.running ? clock.time : visibleTiles[0].snapshot.year, visit)}</span><a href="#field-study">Compare wall perches ↗</a></aside>}
     {guide && <aside className="parcel-guide" aria-label="Quick guide">
       <div role="status">
         <strong>{guideSteps[guideStep][0]}</strong>
@@ -365,7 +365,8 @@ export function ParcelStudio({ history, dispatch, center, settings, season, save
             cancelOutline(); setBirdwatching(false); setTool('select'); setShowPinned(baseline); setHighlight(baseline ? null : pin.tiles[0].model)
           }}>{label} · {Math.round(outcome.growth * 100)}%</button>
         )}<button onClick={() => { setPin(null); setShowPinned(false); setNotice(''); setHighlight(null) }}>Unpin</button></div>
-        <small>Growth at the root · {Math.abs(currentOutcome.light - pin.outcome.light) < .005 ? 'Similar light' : currentOutcome.light > pin.outcome.light ? 'More light' : 'More shade'} in the current layout</small>
+        <small>Light at the same root · Pinned {Math.round(pin.outcome.light * 100)}% → Current {Math.round(currentOutcome.light * 100)}%</small>
+        <small>Both growth readings use this fern at year {pin.year}.</small>
       </div>}
       <div className="parcel-feedback" role="status">{hint}
         {site && !invalid && <span> · Light {Math.round(site.light * 100)}% · Moisture {Math.round(site.wetness * 100)}%</span>}

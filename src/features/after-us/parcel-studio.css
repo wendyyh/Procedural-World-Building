@@ -33,6 +33,8 @@
   border-block: 1px solid var(--au-leaf-edge); font-size: 12px; line-height: 1.45;
 }
 .parcel-guide strong { margin-right: 12px; }
+.parcel-guide a { flex: none; color: var(--au-leaf-ink); text-underline-offset: 3px; }
+@media (max-width: 700px) { .parcel-guide:has(a) { flex-wrap: wrap; gap: 4px 12px; } }
 .parcel-guide button { flex: none; padding: 5px 9px; }
 .parcel-studio .guide-target:enabled { outline: 2px dashed #5c754c; outline-offset: -4px; }
 .parcel-studio .guide-target:focus-visible { outline: 2px solid var(--au-leaf-ink); outline-offset: 2px; }

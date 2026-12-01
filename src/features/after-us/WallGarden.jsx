@@ -27,7 +27,11 @@ export function useGardenClock(year, onFinish, autoplay = false) {
     }, 80)
     return () => clearInterval(timer)
   }, [running, year])
-  return { time: time ?? year, running, start: () => setRunning(true) }
+  function stop() {
+    setRunning(false)
+    setTime(null)
+  }
+  return { time: time ?? year, running, start: () => setRunning(true), stop }
 }
 
 function Oval({ at, size, color }) {

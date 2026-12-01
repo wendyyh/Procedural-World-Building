@@ -3,11 +3,9 @@
 [After Us final review — recording sequence, procedural rules and credits](docs/after-us-final-review.md)
 
 
-**Nature reclaims the world.**
+**Who inherits the places we build?** In After Us, a room casts shade on a planted fern, a roof gives a bird somewhere to rest, and an old wall can change where a berry lands. Build and plant a parcel, then return after five years to inspect the consequences.
 
-*A world shaped by what we leave behind.*
-
-After Us is a world the player builds and plants. Start with an open parcel, place rooms and salvaged structures, shape their roofs and storeys, and plant the seeds that reclaim them. Explore neighboring parcels and return to your own growing places. This branch contains the first playable user-building study.
+The **garden wall field study** opens from the overview or directly at `#field-study`. Replay one berry flight under two perch conditions. The study includes examples where the wall helps a seed arrive, prevents it from reaching soil, or has no effect. The final review notes document the design references, ecological research and repeatable comparisons.
 
 After Us explores generative world design through seeded randomness, coherent noise, spatial constraints, shape grammars, local growth rules, and real-time rendering. These systems work together to create an explorable, evolving environment. Nine standalone experiments examine individual techniques and related systems.
 
@@ -61,6 +59,7 @@ Routes are URL fragments appended to the running application's address.
 | --- | --- | --- |
 | Overview | `#overview` | An automatically evolving miniature neighborhood and entry points to the world and experiments |
 | World | `#world` | Player building, seed placement, local saves, growth, and connected parcel exploration |
+| Garden wall field study | `#field-study` | Compare wall access, follow the flight, inspect delivery and germination at year 5 |
 | Experiments | `#experiments` | Nine independent studies with their own controls and visualizations |
 
 ## After Us world
@@ -70,7 +69,7 @@ Routes are URL fragments appended to the running application's address.
 - **Parcel placement** checks the whole footprint against protected land, streets, canals, railway corridors, buildings and planted roots. Sow on dry open ground or anchor ivy to a standing wall.
 - **Neighborhood free placement** allows overlapping buildings and planting on existing surfaces. Building footprints still keep protected hills and shorelines open. Ivy can trail on the ground or attach to a standing wall.
 - **Select:** click a structure to add or remove storeys (living rooms support one to four), choose its roof and material, move it, or remove it. The procedural grammar supplies windows, supports, roof shapes, and details around these choices.
-- **Plant:** choose meadow, fern, ivy, or birch. Click open ground for ground plants, or click a building to attach ivy. Small root markers let you select and remove a planting. All vegetation in the playable world originates from placed seeds.
+- **Plant:** choose meadow, fern, ivy, or birch. Click open ground for ground plants, or click a building to attach ivy. Small root markers let you select and remove a planting. Player-grown vegetation comes from these seeds. The old garden wall also has established berry shrubs and bird-delivered seeds.
 - **Let it grow:** advance five years or play growth. Each seed grows from its planting date; each structure weathers from its placement date. Ferns respond to moisture and shade. Ivy follows the host structure and moves with it.
 - **Watch birds:** mature meadows attract garden birds when nearby trees or supported roofs provide resting spots. The current parcel and its eight neighbors share one habitat. During daylight, birds with at least 60% energy can cross to a neighboring meadow or perch after feeding or resting. At night they seek a nearby roost. Moving or removing a destination changes their plans. Click a bird in Explore/Select or enable **Debug → Agent decisions** to inspect its behavior. Up to twelve birds animate near the current view; their positions restart on reload while your saved habitat remains.
 - **Explore:** drag to pan across neighboring parcels, or use the direction buttons. Right-drag orbits; scrolling zooms. Every parcel has a stable coordinate-derived seed, with continuous terrain and infrastructure.

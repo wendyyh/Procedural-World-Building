@@ -7,7 +7,7 @@ import { gardenLayout, WALL_SITE } from './gardenLayout.js'
 export { WALL_SITE }
 const occupied = (model, x, z) => model.buildings.some(b => Math.abs(b.x-x) < b.width/2+.15 && Math.abs(b.z-z) < b.depth/2+.15)
 
-export function planGardenVisit(model, config) {
+export function planGardenVisit(model, config, { wallPerches = true } = {}) {
   const random = randomFactory(model.tileSeed ^ 27541)
   const ground = (x,z) => districtGroundAt(model,x,z)
   const base = gardenLayout(model,config,random)
@@ -15,15 +15,22 @@ export function planGardenVisit(model, config) {
   const standingPost = post
   const wildlife = createBirdHabitat([{ model, snapshot:advanceWorld(model,config,1) }],config)
   const perches = wildlife.perches.map(p=>({...p, name:p.kind+' perch'}))
-  for (const dx of [-1.32,.44]) if(!occupied(model,wall.x+dx,wall.z)) perches.push({x:wall.x+dx,y:wall.y+1.35,z:wall.z,name:'old wall'})
+  if (wallPerches) {
+    for (const dx of [-1.32, .44]) {
+      if (!occupied(model, wall.x + dx, wall.z)) {
+        perches.push({ x: wall.x + dx, y: wall.y + 1.35, z: wall.z, name: 'old wall' })
+      }
+    }
+  }
   if(standingPost) perches.push({...post,y:post.y+1.5,name:'fence post'})
+  if (!shrubs.length) return { ...base, reason: 'No fruiting shrub on dry open ground.' }
+  if (!perches.length) return { ...base, reason: 'No accessible perch.' }
   let best = -Infinity, source, perch
   for(const shrub of shrubs) for(const p of perches) {
     const distance = Math.hypot(p.x-shrub.x,p.z-shrub.z,p.y-shrub.y)
     const score = shrub.fruit - distance*.14
     if(score>best){best=score;source=shrub;perch=p}
   }
-  if(!source || !perch) return {...base,reason:source?'No accessible perch.':'No fruiting shrub on dry open ground.'}
   const start = {...source,y:source.y+1.25,id:1}
   const path = [start,...planBirdRoute(start,perch,wildlife.obstacles,model.tileSeed,ground).points]
   const heading = Math.atan2(perch.z-source.z,perch.x-source.x) + (random()-.5)*1.35

@@ -29,10 +29,11 @@ export function Overview() {
         <div className="overview-copy">
           <p className="eyebrow">Procedural world builder</p>
           <h1>After Us</h1>
-          <p className="overview-subtitle">A world reclaimed by nature.</p>
-          <p className="overview-lead">Draw a room, plant its edges, and watch the place you built change over time.</p>
+          <p className="overview-subtitle">Who inherits the places we build?</p>
+          <p className="overview-lead">Draw a room, plant beside its walls, and follow the birds that feed and rest there years later.</p>
           <div className="overview-actions">
             <a className="primary-link" href="#world">Build your world <span aria-hidden="true">↗</span></a>
+            <a className="text-link" href="#field-study">Study the old garden wall <span aria-hidden="true">↗</span></a>
             <a className="text-link" href="#experiments">Explore the experiments <span aria-hidden="true">↗</span></a>
           </div>
         </div>

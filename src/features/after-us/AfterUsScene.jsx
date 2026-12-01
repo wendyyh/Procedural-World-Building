@@ -427,7 +427,7 @@ function NeighborhoodPresentation({ onReady }) {
   return null
 }
 
-export function AfterUsScene({ inputReady = true, onReady, tiles, config, overlay, focus, onFocus, cameraRevision, jump, dayClock, editor, comparisonView, siteMarker, deposits, onSeedDrop, dispersal, gardenTime, gardenVisit, parcelView = false, debug = DEBUG_DEFAULTS }) {
+export function AfterUsScene({ inputReady = true, onReady, tiles, config, overlay, focus, onFocus, cameraRevision, jump, dayClock, editor, comparisonView, siteMarker, deposits, onSeedDrop, dispersal, gardenTime, gardenVisit, parcelView = false, debug = DEBUG_DEFAULTS, children }) {
   const lighting = useMemo(createLightingState, [])
   const followRef = useRef(null), observationRef = useRef(false)
   const cx = Math.round(focus.x / CHUNK_SIZE), cz = Math.round(focus.z / CHUNK_SIZE)
@@ -466,6 +466,7 @@ export function AfterUsScene({ inputReady = true, onReady, tiles, config, overla
     })}
     {dispersal && <WallGarden visit={dispersal} year={gardenTime} label />}
     {siteMarker && <mesh position={siteMarker} rotation={[-Math.PI / 2, 0, 0]}><ringGeometry args={[.57, .72, 40]} /><meshBasicMaterial color="#f7cd67" side={DoubleSide} /></mesh>}
+    {children}
     {editor && <BuilderInteraction model={editor.model} editor={editor} />}
     {!comparisonView && <OrbitControls makeDefault enabled={inputReady} enableDamping={!walking} dampingFactor={0.08} enablePan={!parcelView} screenSpacePanning={false} minZoom={10} maxZoom={70} minPolarAngle={0.55} maxPolarAngle={Math.PI / 2.3} mouseButtons={{ LEFT: parcelView && editor?.mode === 'explore' ? MOUSE.ROTATE : !editor || editor.mode === 'explore' ? MOUSE.PAN : -1, MIDDLE: MOUSE.DOLLY, RIGHT: MOUSE.ROTATE }} touches={{ ONE: parcelView && editor?.mode === 'explore' ? TOUCH.ROTATE : !editor || editor.mode === 'explore' ? TOUCH.PAN : -1, TWO: TOUCH.DOLLY_ROTATE }} />}
     {parcelView ? <ParcelCamera landing={deposits?.find(s=>s.tracked && s.parcel===cx+':'+cz)?.landing} garden={config.wallGarden && cx === 0 && cz === 0} focus={focus} elevation={tiles[0]?.model.heights[312] ?? 0} /> : comparisonView ? <ComparisonCamera focus={focus} view={comparisonView} /> : <Navigation inputReady={inputReady} revision={cameraRevision} jump={jump} onFocus={onFocus} followRef={followRef} observationRef={observationRef} />}

@@ -1,0 +1,46 @@
+.perch-study { max-width: 1680px; margin: 0 auto; padding: clamp(20px, 3vw, 56px) clamp(16px, 4vw, 74px); color: var(--au-ink); }
+.perch-heading { display: flex; justify-content: space-between; align-items: end; gap: 16px; margin-bottom: clamp(16px, 2vw, 30px); }
+.perch-kicker, .perch-results thead, .perch-scene-tag { font: 500 12px/1.5 var(--au-mono); }
+.perch-kicker { margin: 0 0 4px; color: var(--au-muted); letter-spacing: .08em; text-transform: uppercase; }
+.perch-heading h1 { margin: 0; font: 400 clamp(30px, 3.5vw, 58px)/1.07 var(--au-display); letter-spacing: -.035em; }
+.perch-study a { color: var(--au-leaf-ink); text-underline-offset: 3px; }
+.perch-heading a { flex-shrink: 0; font-size: 13px; }
+.perch-spread { display: grid; grid-template-columns: minmax(0, 1fr) minmax(305px, 29%); gap: clamp(20px, 3.2vw, 56px); align-items: start; }
+.perch-figure { margin: 0; min-width: 0; }
+.perch-scene { height: clamp(300px, 58vh, 660px); position: relative; isolation: isolate; overflow: hidden; background: #dce2d9; border: 1px solid var(--au-edge); border-radius: 5px; }
+.perch-scene-tag { position: absolute; z-index: 3; top: 14px; left: 14px; display: flex; align-items: center; gap: 10px; padding: 5px 9px; background: var(--au-paper); color: var(--au-leaf-ink); border: 1px solid var(--au-edge); border-radius: 3px; pointer-events: none; }
+.perch-map-label { display: block; white-space: nowrap; padding: 2px 6px; border: 1px solid #a9ad95; border-radius: 3px; background: #fcf7e9ed; color: #344835; font: 500 12px/1.4 var(--au-mono); }
+.perch-map-source { transform: translate(-20%, -80%); }
+.perch-map-landing { transform: translate(18%, 95%); color: #743e25; border-color: #b18d6a; }
+.perch-scene-tag span { padding-left: 10px; border-left: 1px solid var(--au-edge); }
+.perch-figure figcaption { display: flex; align-items: start; justify-content: space-between; gap: 14px; padding: 15px 0; }
+.perch-caption p { margin: 4px 0 0; font-size: 15px; line-height: 1.5; }
+.perch-study button, .perch-seed select { background: #fcfaf2; color: var(--au-leaf-ink); border: 1px solid var(--au-edge); border-radius: 4px; padding: 9px 12px; font: 600 13px/1.3 Manrope, system-ui, sans-serif; cursor: pointer; }
+.perch-study button:enabled:hover, .perch-seed select:hover { border-color: var(--au-leaf-ink); }
+.perch-study button:disabled { cursor: default; opacity: .55; }
+.perch-figure figcaption button { flex-shrink: 0; }
+.perch-notes { min-width: 0; border-top: 2px solid var(--au-leaf-ink); }
+.perch-seed { display: flex; justify-content: space-between; gap: 12px; align-items: center; padding: 14px 0; font: 13px var(--au-mono); }
+.perch-seed select { max-width: 68%; }
+.perch-conditions { margin: 0; padding: 0; border: 0; min-width: 0; }
+.perch-conditions legend, .perch-results h2 { padding: 0; margin: 0; font: 400 23px/1.18 var(--au-display); }
+.perch-conditions p, .perch-method p { font-size: 14px; line-height: 1.55; margin: 8px 0 13px; }
+.perch-conditions > div { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; }
+.perch-conditions button[aria-pressed=true] { background: var(--au-leaf-ink); color: #fffdf4; border-color: var(--au-leaf-ink); }
+.perch-trace { display: flex; align-items: center; gap: 6px; margin: 13px 0 21px; font-size: 13px; }
+.perch-trace input { accent-color: var(--au-leaf-ink); }
+.perch-results { border-top: 1px solid var(--au-edge); padding-top: 17px; }
+.perch-results table { width: 100%; text-align: left; border-collapse: collapse; font-size: 14px; margin: 8px 0 15px; }
+.perch-results :is(th, td) { padding: 8px 5px; vertical-align: top; border-bottom: 1px solid var(--au-edge); }
+.perch-results thead th { font-weight: 400; color: var(--au-muted); }
+.perch-results tbody th { font-weight: 600; }
+.perch-results tr[data-selected=true] { background: #e2ead8; }
+.perch-method summary { cursor: pointer; font-weight: 600; font-size: 14px; color: var(--au-leaf-ink); }
+.perch-study :is(a, button, select, input, summary):focus-visible { outline: 2px solid var(--au-leaf-ink); outline-offset: 3px; }
+@media (max-width: 800px) {
+  .perch-spread { grid-template-columns: 1fr; gap: 7px; }
+  .perch-scene { height: clamp(240px, 41vh, 420px); }
+  .perch-heading { align-items: start; }
+  .perch-heading a { max-width: 8em; }
+  .perch-conditions button { min-height: 42px; }
+}

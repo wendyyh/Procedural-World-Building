@@ -13,6 +13,7 @@ import { NoiseLab } from './features/noise/NoiseLab.jsx'
 import { PresetPanelLoader } from './features/presets/PresetPanelLoader.jsx'
 import { AfterUsBrand } from './AfterUsBrand.jsx'
 import { ExperimentIndex, Overview } from './PortfolioPages.jsx'
+import { PerchStudy } from './features/after-us/PerchStudy.jsx'
 import { AfterUsWorld } from './features/after-us/AfterUsWorld.jsx'
 import { BuildingViewer } from './features/after-us/BuildingViewer.jsx'
 import { EXPERIMENTS, experimentHref } from './experiments.js'
@@ -309,6 +310,7 @@ function getViewFromHash() {
   const experiment = EXPERIMENTS.find(({ slug }) => hash === experimentHref(slug))
   if (experiment) return experiment.slug
   if (hash === '#experiments') return 'experiments'
+  if (hash === '#field-study') return 'field-study'
   if (hash === '#world') return 'world'
   if (hash === '#architecture') return 'architecture'
   return 'overview'
@@ -361,7 +363,7 @@ export default function App() {
           </div>
         </nav>
       )}
-      {view === 'overview' ? <Overview /> : view === 'world' ? <AfterUsWorld /> : view === 'architecture' ? <BuildingViewer /> : view === 'experiments' ? <ExperimentIndex /> : view === 'noise' ? <NoiseLab /> : view === 'scatter' ? <ScatteringStudy /> : view === 'paths' ? <PathwaysStudy config={pathConfig} setConfig={setPathConfig} /> : view === 'flow' ? <FlowFieldStudy pathConfig={pathConfig} /> : view === 'shaders' ? <ShaderLab /> : view === 'branching' ? <BranchingForms /> : view === 'worldlines' ? <WorldlinesStudy /> : view === 'voxel' ? (
+      {view === 'overview' ? <Overview /> : view === 'field-study' ? <PerchStudy /> : view === 'world' ? <AfterUsWorld /> : view === 'architecture' ? <BuildingViewer /> : view === 'experiments' ? <ExperimentIndex /> : view === 'noise' ? <NoiseLab /> : view === 'scatter' ? <ScatteringStudy /> : view === 'paths' ? <PathwaysStudy config={pathConfig} setConfig={setPathConfig} /> : view === 'flow' ? <FlowFieldStudy pathConfig={pathConfig} /> : view === 'shaders' ? <ShaderLab /> : view === 'branching' ? <BranchingForms /> : view === 'worldlines' ? <WorldlinesStudy /> : view === 'voxel' ? (
         <VoxelStudy
           config={voxelConfig}
           setConfig={setVoxelConfig}

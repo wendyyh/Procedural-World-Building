@@ -185,6 +185,32 @@ for (const obstacles of [[hostRoof, nextRoof], [hostRoof, nextRoof, { x: hostRoo
   assert.ok(visits[0].sprout && visits[1].sprout)
   assert.equal(visits[2].sprout, null)
   assert.match(visits[2].reason, /wall coping/)
+
+  for (const seed of ['courtyard-8', 'after-us-city', 'wetland-9', 'river-walk']) {
+    const config = { ...DEFAULT_WORLD, seed, playerBuilt: true, wallGarden: true, season: 'summer' }
+    const tile = createDistrict(seed, 0, 0, config)
+    const allowed = planGardenVisit(tile, config)
+    const excluded = planGardenVisit(tile, config, { wallPerches: false })
+    assert.deepEqual(excluded.shrubs, allowed.shrubs)
+    assert.deepEqual(excluded.wall, allowed.wall)
+    assert.deepEqual(excluded.post, allowed.post)
+    assert.deepEqual(excluded, planGardenVisit(tile, config, { wallPerches: false }))
+    assert.notEqual(excluded.perch?.name, 'old wall')
+    if (seed === 'courtyard-8') {
+      assert.deepEqual(excluded.source, allowed.source)
+      assert.match(allowed.reason, /wall coping/)
+      assert.equal(excluded.sprout, 3)
+    } else if (seed === 'after-us-city') {
+      assert.equal(allowed.sprout, 3)
+      assert.equal(excluded.landing, undefined)
+      assert.match(excluded.reason, /perch/)
+    } else if (seed === 'wetland-9') {
+      assert.deepEqual(excluded, allowed)
+    } else {
+      assert.match(allowed.reason, /wall coping/)
+      assert.match(excluded.reason, /underwater/)
+    }
+  }
 }
 
 // A preview must select a flight the live flock can complete across longitude ±60.

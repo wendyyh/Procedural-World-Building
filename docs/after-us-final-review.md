@@ -1,20 +1,44 @@
 # After Us · Final review
 
-**Review question** · If I change the footprint of a building, what changes for the plants and birds that inherit it?
+**Review question** · When people leave, how does the architecture they leave behind change where the next plant can grow?
 
 ## A 3:30 edit for live narration
 
-Capture the game at 1920 × 1080. Export a 210-second MP4 or MOV. Use the same saved parcel and camera for each before/after cut. Read current values from the captured run. Growth and bird arrivals depend on that run.
+Export a 210-second MP4 or MOV at 1920 × 1080. Submit a link that allows the reviewer to download the file. Capture both members of each comparison at the same year and camera angle. Enlarge the relevant readout in the edit.
 
 | Time | Show on screen | Spoken point |
 | --- | --- | --- |
-| 0:00–0:30 | Brief glimpse of a bird landing on a roof. Cut to an empty Parcel. Draw the footprint and plant one seed. | “I choose the starting conditions. When people leave, what can this place support?” |
-| 0:30–1:00 | Keep **Fit floor area** at 36 m². Draw 4 × 3 m, capture the three floors, then undo and draw 6 × 3 m in the same area. Show two floors and the different facade. | The player draws two corners. The rule divides the target area by the footprint, rounds up and caps at four floors. The width also changes the number of front window bays. |
-| 1:00–1:30 | Advance five years. Inspect the building and open **Trace weathering**. Show brick and concrete estimates for the same age, exposure and weathering rate. Cut to the structural debug layer or a later-year view of that building. | Material changes resistance. Elapsed exposure drives damage, then seeded weak points determine where wall edges recede. Damage is a model coefficient and differs from the fraction of missing wall panels. |
-| 1:30–2:00 | Inspect a fern. Open **Trace growth**. Pin its result beside a building, edit the floor count and toggle **Pinned / Current**. Keep the year fixed. | Follow one root through local light, vigor and final growth. Read both values. A fern outside the changed shadow can give an unchanged result. |
-| 2:00–2:30 | In **Play automatically**, pause on a placement, expand **Trace decision**, and switch **Preserve daylight** to **Near parcel centre**. Watch the gold target and top two scores. Step until the meadow supplies food. | Six housing briefs are authored. The player evaluates sites at runtime. Mature meadow supplies food, while intact roofs or mature trees supply resting spots. |
-| 2:30–3:20 | Return to the completed neighborhood. Follow one bird from the roof to a meadow in another parcel. Show its destination and reason, then close the overlay for the landing. | The bird selects an available target using its state, energy, time and nearby habitat. Its path bends around the modeled clearance envelope. |
-| 3:20–3:30 | Hold the final scene with a legible credit card. | “I directed the placement constraints and the experience. I used Codex to help implement, iterate and test the rules.” Adapt this line to your actual contribution. |
+| 0:00–0:30 | Open on a bird approaching the wall. Freeze on the dropped berry. Cut briefly to the whole neighborhood. | “A bird can carry a seed to a place where it will never grow. What does the wall have to do with that?” Name *Cloud Gardens* and its planted miniature ruins. Introduce the player's role in choosing the conditions for a future habitat. |
+| 0:30–1:00 | Open Parcel. Draw a room. On one 3.5 × 3 m footprint, change the target from 36 to 24 m². Keep the camera fixed and show the roofline and floor count. | Dividing the target area by the footprint and rounding up changes four floors to three. Each floor adds 1.95 m. The shape and shade follow the player's choice. |
+| 1:00–1:35 | Inspect a fern at year 5. Pin its outcome, edit a nearby room, and switch between Pinned and Current. Crop to the root light and growth readouts. | Follow one root through light, moisture and growth. Read the measured difference, including a zero result when the root is outside the changed shade. |
+| 1:35–2:30 | Open `#field-study` at `courtyard-8`. At year 5 toggle **Wall available** and **Wall excluded**. Trace the line from shrub to perch, then across the dotted drop to the landing ring. Briefly show `wetland-9` as the control with identical outcomes. | Holl's pasture study distinguished seeds arriving from seedlings establishing. Our comparison changes one permission. On the first seed the same shrub feeds both trips. The berry lands on masonry in one run and germinates near a post in the other. At the second site the post is already the preferred perch. |
+| 2:30–3:20 | Let one flight play in the field study. Then cut to a planted parcel with mature meadow and a supported roof. Open Birdwatching, show a live bird's target and reason, and close the overlay for its approach. | Describe what the guest just saw, including how the parcel bird chooses food or rest. The five-year field-study replay reconstructs one calculated event. The Birdwatching panel follows live agents. Record the parcel from your own saved world. Housing survey uses a temporary world. |
+| 3:20–3:30 | Keep a legible end card over the final still. Put full source links with the video. | Credit your actual contribution, Codex assistance, software, fonts, design references, research and any audio or external footage used in editing. |
+
+## Precedents, evidence and the change to the design
+
+**A visual precedent.** Noio's *Cloud Gardens* invites the player to place seeds and discarded objects in miniature urban scenes. Its campaign uses foliage coverage as a condition for progression. After Us borrows the intimate viewing distance and the legibility of a single object. Here the wall also enters a bird's choice of perch. Holding the composition still while a berry lands in two different places makes that change of purpose visible. [Developer's description of Cloud Gardens](https://store.steampowered.com/app/1372320/Cloud_Gardens/)
+
+**An urban point of comparison.** At Berlin's Natur Park Südgelände, dry grassland, tall herbs and woodland developed among the remains of a railway yard. This real landscape offers a way to read the game's tracks, meadow openings and shaded edges as different habitats. The comparison was added during final review. The fictional parcel and its species coefficients were designed separately. [Grün Berlin on the habitats at Südgelände](https://www.natur-park-suedgelaende.de/en/environment-urban-nature/protected-areas-for-flora-fauna/)
+
+**An ecological study.** Karen Holl compared branch perches, crossbar perches and open pasture in Costa Rica. More animal-dispersed seeds arrived beneath branch perches. Seedling counts were similar across treatments. This finding informed the redesign of the final field study: record delivery and germination separately, and let a guest run both conditions. The paper concerns pasture restoration. Our fictional wall tests a design question about urban remnants. Its scores, thresholds and years to first leaves are authored assumptions. [Holl, Restoration Ecology, 1998](https://doi.org/10.1046/j.1526-100X.1998.00638.x)
+
+## Reproducing the wall study
+
+Open `#field-study`. A seed fixes the ground, water, wall, fence-post candidate, shrubs and random sequence. Both conditions evaluate the same parcel. **Wall excluded** removes the two wall-top candidates from the bird's choices and leaves the physical wall in place. Fruit value and travel distance rank pairs of shrubs and perches. A trip delivers one seed, then the landing surface and habitat determine germination. The seed menu contains deliberately selected examples, not a statistical sample. A custom seed can be loaded with `?seed=my-parcel#field-study`. The study uses its own empty parcel and writes no player saves. [Visit and landing rules](../src/features/after-us/wallGardenModel.js) · [Repeatability checks](../scripts/verify-birds.mjs)
+
+| Seed | Wall available | Wall excluded | What to point out |
+| --- | --- | --- | --- |
+| `courtyard-8` | Shrub 2 → old wall. The berry lands on the wall coping. | Shrub 2 → fence post. First leaves in year 3. | Same fruit source, different landing surface. |
+| `after-us-city` | Old wall. First leaves in year 3. | No available perch, so no seed is delivered. | The wall enables this trip. |
+| `wetland-9` | Fence post. First leaves in year 3. | Same post, landing and year. | Wall access has no effect on this trip. |
+| `river-walk` | The seed lands on masonry. | The seed lands underwater. | Delivery succeeds twice and neither seed germinates. |
+
+Both captures below show `courtyard-8` at year 5 with the same camera. Follow the rust-colored line from the labeled berry shrub to each landing ring.
+
+| Wall available | Wall excluded |
+| --- | --- |
+| ![Flight from the berry shrub to the old brick wall; the landing ring rests on the wall top.](assets/screenshots/perch-study-wall-available.jpg) | ![Flight from the same berry shrub to the fence post; a seedling grows inside the landing ring beside the post.](assets/screenshots/perch-study-wall-excluded.jpg) |
 
 ## Two comparisons captured in the running game
 
@@ -39,4 +63,4 @@ Capture the game at 1920 × 1080. Export a 210-second MP4 or MOV. Use the same s
 - **Visual reference** · *Cloud Gardens* informed the diorama and interaction direction. The reviewed After Us scene constructs its buildings, foliage, birds, terrain and water in code. The project file inventory contains the bundled font and documentation screenshots. [Cloud Gardens](https://store.steampowered.com/app/1372320/Cloud_Gardens/)
 - **Runtime dependencies** · Three.js (MIT) renders the meshes. React (MIT), React Three Fiber and Drei (MIT) handle UI, scene composition and controls. Jonas Wagner’s simplex-noise (MIT) provides the noise primitive. Vite (MIT) builds the application. The wider project includes the Firebase JS SDK (Apache-2.0) for optional preset services. [Three.js](https://github.com/mrdoob/three.js) · [React](https://github.com/facebook/react) · [Fiber](https://github.com/pmndrs/react-three-fiber) · [Drei](https://github.com/pmndrs/drei) · [simplex-noise](https://github.com/jwagner/simplex-noise.js) · [Installed dependency record](../package-lock.json)
 - **Type** · Kalam Light, Indian Type Foundry, is bundled under SIL OFL 1.1. The UI stylesheet requests Manrope and DM Mono from Google Fonts, both SIL OFL 1.1. [Bundled Kalam license](../public/fonts/kalam/OFL.txt) · [Manrope license](https://github.com/google/fonts/blob/main/ofl/manrope/OFL.txt) · [DM Mono license](https://github.com/google/fonts/blob/main/ofl/dmmono/OFL.txt)
-- **Video credits** · A compact end card can read “After Us · Weicong Hong / Implementation assistance: Codex / React · Three.js · R3F · Drei · simplex-noise / Kalam · Manrope · DM Mono / Visual reference: Cloud Gardens.” Credit any music, stock footage or other material actually added during editing alongside the download link.
+- **Video credits** · A compact end card can read “After Us · Weicong Hong / Implementation assistance: Codex / React · Three.js · R3F · Drei · simplex-noise / Kalam · Manrope · DM Mono / Visual reference: Cloud Gardens / Ecological study: K. D. Holl (1998).” If discussing the railway landscape, include Grün Berlin, Natur Park Südgelände. Credit any music, stock footage or other material actually added during editing alongside the download link.
