@@ -1,17 +1,38 @@
-export const siteNoiseShader = `    float siteHash(vec2 p) {
-      vec3 q = fract(vec3(p.xyx) * .1031);
-      q += dot(q, q.yzx + 33.33);
-      return fract((q.x + q.y) * q.z);
+import { DataTexture, LinearFilter, LinearMipmapLinearFilter, RepeatWrapping } from 'three'
+import { randomFactory } from './worldMath.js'
+
+// Red stores lattice noise, green stores a tile of scattered grit. Hardware
+// mipmaps average both as the camera pulls back, including at parcel seams.
+function makeSiteTexture() {
+  const size = 256, cell = 8, data = new Uint8Array(size * size * 4)
+  const random = randomFactory(0x6a73c)
+  for (let z = 0; z < size; z += cell) for (let x = 0; x < size; x += cell) {
+    const cx = 2 + random() * 4, cz = 2 + random() * 4
+    for (let j = 0; j < cell; j++) for (let i = 0; i < cell; i++) {
+      const offset = ((z + j) * size + x + i) * 4
+      data[offset] = Math.floor(random() * 256)
+      data[offset + 1] = 255 * Math.max(0, Math.min(1, 1.7 - Math.hypot(i + .5 - cx, j + .5 - cz)))
+      data[offset + 3] = 255
     }
-    float siteNoise(vec2 p) {
-      vec2 i = floor(p), f = fract(p);
-      f = f*f*(3.0-2.0*f);
-      return mix(mix(siteHash(i),siteHash(i+vec2(1,0)),f.x),
-        mix(siteHash(i+vec2(0,1)),siteHash(i+1.0),f.x),f.y);
-    }
+  }
+  const texture = new DataTexture(data, size, size)
+  texture.wrapS = texture.wrapT = RepeatWrapping
+  texture.magFilter = LinearFilter
+  texture.minFilter = LinearMipmapLinearFilter
+  texture.generateMipmaps = true
+  texture.needsUpdate = true
+  return texture
+}
+const siteTexture = makeSiteTexture()
+if (import.meta.hot) import.meta.hot.dispose(() => siteTexture.dispose())
+
+const siteNoiseShader = `
+    uniform sampler2D siteTexture;
+    float siteNoise(vec2 p) { return texture2D(siteTexture, (p + .5) / 256.).r; }
 `
 // Continuous site coordinates keep the soil grain aligned across parcel seams.
 function finish(shader, shading) {
+  shader.uniforms.siteTexture = { value: siteTexture }
   shader.vertexShader = 'varying vec3 vSite;\n' + shader.vertexShader.replace('#include <worldpos_vertex>', '#include <worldpos_vertex>\nvSite = (modelMatrix * vec4(transformed, 1.0)).xyz;')
   shader.fragmentShader = `varying vec3 vSite;
 ${siteNoiseShader}
@@ -21,9 +42,7 @@ ${siteNoiseShader}
 export const soilShading = `      float soil = .47 * siteNoise(p*.48) + .3*siteNoise(p*1.8) + .16*siteNoise(p*5.1) + .07*siteNoise(p*15.);
       float moss = smoothstep(.38,.65,soil);
       float grain = siteNoise(p*38.);
-      vec2 grit = p*13.;
-      vec2 jitter = vec2(siteHash(floor(grit)),siteHash(floor(grit)+41.))*.65+.17;
-      float stone = 1.-smoothstep(.025,.18+fwidth(grit.x)*.13,length(fract(grit)-jitter));
+      float stone = texture2D(siteTexture, p * (13. / 32.)).g;
       diffuseColor.rgb *= mix(vec3(.81,.72,.61),vec3(.65,.71,.53),moss);
       diffuseColor.rgb *= .76 + soil*.40 + grain*.12 + stone*.19;
 `

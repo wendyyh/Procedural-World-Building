@@ -4,7 +4,7 @@ import { remnantSites } from './parcelRemnants.js'
 export const V = (x,y,z) => new Vector3(x,y,z)
 export const mix = (a,b,t) => a.clone().lerp(b,t)
 
-export function meshBuilder(random) {
+export function meshBuilder(random, detailed = true) {
   const positions=[], colors=[], weights=[]
   const color = (hex,k=1) => new Color(hex).multiplyScalar(k)
   function triangle(a,b,c,tint) {
@@ -17,15 +17,24 @@ export function meshBuilder(random) {
     const axis=b.clone().sub(a).normalize()
     const side=axis.clone().cross(Math.abs(axis.y)>.9?V(1,0,0):V(0,1,0)).normalize()
     const up=axis.clone().cross(side)
-    const rim=(p,rad,i)=>p.clone().addScaledVector(side,rad*Math.cos(i*1.257)).addScaledVector(up,rad*Math.sin(i*1.257))
-    for(let i=0;i<5;i++)quad(rim(a,r,i),rim(a,r,i+1),rim(b,s,i+1),rim(b,s,i),color(hex,.85+.15*random()))
+    const sides = !detailed && r < .05 ? 3 : 5
+    const angle = Math.PI * 2 / sides
+    const rim=(p,rad,i)=>p.clone().addScaledVector(side,rad*Math.cos(i*angle)).addScaledVector(up,rad*Math.sin(i*angle))
+    for(let i=0;i<5;i++){
+      const tint=color(hex,.85+.15*random())
+      // Consume the same seeded colors at either detail level.
+      if(i<sides)quad(rim(a,r,i),rim(a,r,i+1),rim(b,s,i+1),rim(b,s,i),tint)
+    }
   }
   function leaf(p,angle,len,width,rise,hex) {
     const dx=Math.cos(angle), dz=Math.sin(angle), m=p.clone().add(V(dx*len*.47,rise*.75+len*.12,dz*len*.47))
-    const edge=V(-dz*width,-width*.22,dx*width)
+    const halfWidth = !detailed && width < .035 ? width * 1.25 : width
+    const edge=V(-dz*halfWidth,-width*.22,dx*halfWidth)
     const l=m.clone().add(edge), r=m.clone().sub(edge), end=p.clone().add(V(dx*len,rise,dz*len))
+    end.flex = 1; l.flex = r.flex = .45
+    if (!detailed) { quad(p,l,end,r,color(hex,.96)); return }
     const spine=m.clone().add(V(0,width*.38,0))
-    end.flex = 1; l.flex = r.flex = spine.flex = .45
+    spine.flex = .45
     quad(p,l,end,spine,color(hex,.84));quad(p,spine,end,r,color(hex,1.08))
   }
   function berry(p,rad) {
@@ -49,7 +58,7 @@ export function meshBuilder(random) {
 
 export function gardenMesh(model, water, visit, detailed) {
   let random = randomFactory(model.tileSeed ^ 0x1235ac)
-  const {branch,leaf,quad,color,finish}=meshBuilder(()=>random())
+  const {branch,leaf,quad,color,finish}=meshBuilder(()=>random(),detailed)
   function block(x,y,z,w,h,d,angle,hex) {
     const verts=[]
     for(let row=0;row<2;row++)for(const [u,v] of [[-1,-1],[1,-1],[1,1],[-1,1]]){
@@ -189,7 +198,7 @@ export const berrySeed=site=>Math.round(site.x*104729+site.z*65537)
 // Keep established canes in place as new shoots appear. Each cane has its own
 // random stream so adding next year's branches cannot reshuffle last year's.
 export function berryMesh(seed,season,detailed) {
-    const {branch,leaf,berry,finish}=meshBuilder(()=>.6)
+    const {branch,leaf,berry,finish}=meshBuilder(()=>.6,detailed)
     const count=Math.min(detailed?20:10,1+season)
     for(let i=0;i<count;i++){
       const rand=randomFactory((seed+i*7919)>>>0)

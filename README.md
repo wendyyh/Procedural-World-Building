@@ -143,7 +143,8 @@ React manages navigation and controls; React Three Fiber and Three.js render the
 - A **module worker** prepares the active district first, then nearby districts within a two-district radius. New requests supersede obsolete queued work.
 - **Bounded caches** retain generated district models and selected-year snapshots. Nearby districts use detailed architecture and foliage; distant districts use simpler geometry.
 - **Shared meshes and instancing** reuse botanical forms and repeated structural parts. Visible foliage instances are packed into reusable buffers.
-- The **overview** prepares the terrain and five ecological snapshots once. It rebuilds the visible architecture every two simulated years and interpolates foliage and ground cover at up to 30 frames per second.
+- The **overview** prepares the terrain and five ecological snapshots once. A worker prepares the next two-year stage of building decay while the current one is on screen. Foliage and ground cover interpolate at up to 30 frames per second.
+- The **world renderer** uses multisample antialiasing for silhouettes and filtered shadows for rails, walls and plants. A seeded texture supplies soil grain and grit. Its mipmaps average details smaller than a pixel as the camera pulls back. The renderer adjusts pixel density to canvas size and measured frame time.
 
 | Source | Responsibility |
 | --- | --- |

@@ -1,11 +1,12 @@
 import { Html } from '@react-three/drei'
 import { nearestX, constrainCamera } from './districtBounds.js'
 import { planGardenVisit } from './wallGardenModel.js'
-import { memo, useEffect, useLayoutEffect, useMemo, useRef } from 'react'
+import { memo, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { WorldBreeze } from './WorldBreeze.jsx'
 import { Canvas, useFrame, useThree } from '@react-three/fiber'
 import { OrbitControls } from '@react-three/drei'
-import { BasicShadowMap, BufferAttribute, BufferGeometry, Color, DoubleSide, MOUSE, Object3D, PCFShadowMap, Quaternion, TOUCH, UniformsLib, UniformsUtils, Vector3 } from 'three'
+import { BufferAttribute, BufferGeometry, Color, DoubleSide, MOUSE, Object3D, PCFShadowMap, Quaternion, TOUCH, UniformsLib, UniformsUtils, Vector3 } from 'three'
+import { SceneResolution } from './SceneResolution.jsx'
 import { createArchitecture } from './districtGeometry.js'
 import { ArchitectureSurfaces, DebrisInstances } from './ArchitectureSurfaces.jsx'
 import { UrbanFoliage } from './UrbanFoliage.jsx'
@@ -23,7 +24,6 @@ import { BuilderInteraction } from './BuilderInteraction.jsx'
 import { DEBUG_DEFAULTS, HABITAT_FIELDS, structureDebugParts } from './debugModel.js'
 import { StructureDebug } from './StructureDebug.jsx'
 
-const NEIGHBORHOOD_SHADOWS = { type: BasicShadowMap }
 const SHADOW_SETTINGS = { type: PCFShadowMap }
 
 function weatherShader(shader) {
@@ -32,7 +32,9 @@ function weatherShader(shader) {
     vec3 cell = floor(vWeather * 17.0);
     float fleck = fract(sin(dot(cell, vec3(127.1, 311.7, 74.7))) * 43758.5453);
     float stain = sin(floor(vWeather.x * 1.5) * 8.2 + floor(vWeather.z * 2.0) * 3.3) * 0.03;
-    diffuseColor.rgb *= 0.94 + fleck * 0.12 + stain;
+    vec3 footprint = fwidth(vWeather) * 17.0;
+    float visibleGrain = 1.0 - smoothstep(.35, 1.25, max(max(footprint.x, footprint.y), footprint.z));
+    diffuseColor.rgb *= 1.0 + (fleck - .5) * .12 * visibleGrain + stain;
   `)
 }
 
@@ -84,7 +86,8 @@ function Ground({ model, snapshot, config, overlay, pickParcel }) {
     const colors = [], result = groundGeometry(model.heights)
     const normal = result.getAttribute('normal')
     for (let z = 0; z < GRID; z += 1) for (let x = 0; x < GRID; x += 1) {
-      const i = z * GRID + x, h = habitat(model, i, config, snapshot.environment)
+      const i = z * GRID + x
+      const h = HABITAT_FIELDS[overlay] && habitat(model, i, config, snapshot.environment)
       let color
       if (overlay === 'light') color = new Color('#737f8a').lerp(new Color('#e8cd8b'), h.light)
       else if (overlay === 'moisture') color = new Color('#c2a879').lerp(new Color('#4b9c98'), h.wetness)
@@ -155,11 +158,17 @@ const District = memo(function District({ entry, detail, config, overlay, lighti
     return cached.get(key)
   }, [model, detailed, snapshot.structures])
   const parts = useMemo(() => debugStructure ? structureDebugParts(generatedParts) : generatedParts, [generatedParts, debugStructure])
+  const surfaces = useMemo(() => {
+    const buildings = [], roads = []
+    for (const part of parts.surfaces) (part.kind === 'road' ? roads : buildings).push(part)
+    return { buildings, roads }
+  }, [parts.surfaces])
   const structureOverlay = debugStructure ? 'natural' : overlay
   return <group position={[model.ox, 0, model.oz]}>
     <Ground pickParcel={pickParcel} model={model} snapshot={snapshot} config={config} overlay={overlay} />
     <Canal model={model} config={config} lighting={lighting} />
-    {parts.surfaces.length > 0 && <ArchitectureSurfaces parts={parts.surfaces} overlay={structureOverlay} config={config} shadows={detail > 0} />}
+    {surfaces.buildings.length > 0 && <ArchitectureSurfaces parts={surfaces.buildings} overlay={structureOverlay} config={config} shadows={detail > 0} />}
+    {surfaces.roads.length > 0 && <ArchitectureSurfaces parts={surfaces.roads} overlay={structureOverlay} config={config} shadows={false} />}
     {detailed && parts.glazing.length > 0 && <ArchitectureSurfaces parts={parts.glazing} overlay={structureOverlay} config={config} transparent />}
     {parts.debris.length > 0 && <DebrisInstances parts={parts.debris} year={snapshot.year} overlay={structureOverlay} config={config} detailed={detailed} />}
     {parts.boxes.length > 0 && <BoxInstances parts={parts.boxes} overlay={structureOverlay} config={config} shadows={detail > 0} />}
@@ -178,13 +187,15 @@ function Lighting({ config, dayClock, lighting, walking, tiles }) {
     scene.fog.far = SEASONS[seasonName(config.season)].fog
     // The entire finite neighborhood fits in a fixed light frustum. Panning
     // the camera does not change the shadows cast by its rails and vegetation.
-    const x=walking ? 0 : controls?.target.x || 0
-    const z=walking ? 0 : controls?.target.z || 0
+    const x=walking ? 0 : Math.round((controls?.target.x || 0) / 2) * 2
+    const z=walking ? 0 : Math.round((controls?.target.z || 0) / 2) * 2
     const lightDistance=walking ? 4 : 1
     const previous=shadows.current
-    const moonDominant=walking && state.moonIntensity>state.sunIntensity
-    const redraw=previous.moonDominant!==moonDominant || !walking || previous.tiles!==tiles || x!==previous.x || z!==previous.z || Math.abs(state.sunPosition[0]-previous.sun)>.15 || previous.season!==config.season
-    if(redraw) shadows.current={tiles,x,z,moonDominant,sun:state.sunPosition[0],season:config.season}
+    const moonDominant=state.moonIntensity>state.sunIntensity
+    const now = performance.now()
+    // In close views only small moving cast shadows need a periodic refresh.
+    const redraw=previous.moonDominant!==moonDominant || previous.tiles!==tiles || x!==previous.x || z!==previous.z || Math.abs(state.sunPosition[0]-previous.sun)>.15 || previous.season!==config.season || (!walking && now-previous.time>=100)
+    if(redraw) shadows.current={tiles,x,z,moonDominant,sun:state.sunPosition[0],season:config.season,time:now}
     target.position.set(x, 0, z); target.updateMatrixWorld()
     // Keep a single shadow sampler in neighborhood materials throughout the day.
     // At dusk the moon takes over the shadow-casting light; both still illuminate the scene.
@@ -207,8 +218,8 @@ function Lighting({ config, dayClock, lighting, walking, tiles }) {
     <primitive object={target} />
     <ambientLight ref={ambient} intensity={0.65} color="#dfd9df" />
     <hemisphereLight ref={hemisphere} args={['#eee3d3', '#7e8976', 1]} />
-    <directionalLight ref={sun} target={target} position={[-14, 23, 16]} intensity={0} color="#ffe3c6" castShadow shadow-autoUpdate={false} shadow-mapSize={[2048,2048]} shadow-camera-left={walking ? -90 : -34} shadow-camera-right={walking ? 90 : 34} shadow-camera-top={walking ? 90 : 34} shadow-camera-bottom={walking ? -90 : -30} shadow-camera-far={walking ? 260 : 140} shadow-normalBias={0.025} shadow-bias={-0.0001} shadow-radius={3} />
-    <directionalLight ref={moon} target={target} position={[14, 23, -16]} intensity={0} color="#b7d0ff" castShadow={!walking} shadow-autoUpdate={false} shadow-mapSize={[1024, 1024]} shadow-camera-left={-34} shadow-camera-right={34} shadow-camera-top={34} shadow-camera-bottom={-30} shadow-camera-far={140} shadow-normalBias={0.04} shadow-bias={-0.0001} shadow-radius={4} />
+    <directionalLight ref={sun} target={target} position={[-14, 23, 16]} intensity={0} color="#ffe3c6" castShadow shadow-autoUpdate={false} shadow-mapSize={[2048,2048]} shadow-camera-left={walking ? -90 : -34} shadow-camera-right={walking ? 90 : 34} shadow-camera-top={walking ? 90 : 34} shadow-camera-bottom={walking ? -90 : -30} shadow-camera-far={walking ? 260 : 140} shadow-normalBias={0.025} shadow-bias={-0.0001} shadow-radius={walking ? 1.25 : 2} />
+    <directionalLight ref={moon} target={target} position={[14, 23, -16]} intensity={0} color="#b7d0ff" />
   </>
 }
 
@@ -428,12 +439,14 @@ function NeighborhoodPresentation({ onReady }) {
 }
 
 export function AfterUsScene({ inputReady = true, onReady, tiles, config, overlay, focus, onFocus, cameraRevision, jump, dayClock, editor, comparisonView, siteMarker, deposits, onSeedDrop, dispersal, gardenTime, gardenVisit, parcelView = false, debug = DEBUG_DEFAULTS, children }) {
+  const [dpr, setDpr] = useState(1)
   const lighting = useMemo(createLightingState, [])
   const followRef = useRef(null), observationRef = useRef(false)
   const cx = Math.round(focus.x / CHUNK_SIZE), cz = Math.round(focus.z / CHUNK_SIZE)
   const habitatTiles = useMemo(() => tiles.filter(({ model }) => (Math.abs((config.neighborhoodRemnants?nearestX(model.ox,cx*24)/24:model.cx)-cx)<=1) && Math.abs(model.cz - cz) <= 1), [tiles, cx, cz,config.neighborhoodRemnants])
   const walking=!!editor?.onPickParcel
-  return <Canvas orthographic shadows={walking ? NEIGHBORHOOD_SHADOWS : SHADOW_SETTINGS} dpr={walking ? Math.min(1.3, window.devicePixelRatio * .85) : [1, 1.6]} camera={{ position: [75, 63, 84], zoom: 20, near: 0.1, far: 400 }} gl={{ antialias: !walking, alpha: false }}>
+  return <Canvas orthographic shadows={SHADOW_SETTINGS} dpr={dpr} camera={{ position: [75, 63, 84], zoom: 20, near: 0.1, far: 400 }} gl={{ antialias: true, alpha: false, powerPreference: 'high-performance' }}>
+    <SceneResolution setDpr={setDpr} />
     {walking && onReady && <NeighborhoodPresentation onReady={onReady}/>}
     <WorldBreeze/>
     <color attach="background" args={[PALETTE.sky]} /><fog attach="fog" args={[PALETTE.sky, 140, 205]} />

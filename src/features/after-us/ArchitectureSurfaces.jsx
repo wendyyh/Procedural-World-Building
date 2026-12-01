@@ -45,35 +45,38 @@ function fragmentGeometry() {
 }
 
 export function DebrisInstances({ parts, year, overlay, config, detailed }) {
-  const mesh = useRef(), previous = useRef(null), falling = useRef(new Map()), started = useRef(0)
+  const mesh = useRef(), previous = useRef(null), falling = useRef([]), started = useRef(0)
   const geometry = useMemo(fragmentGeometry, []), dummy = useMemo(() => new Object3D(), [])
   const reducedMotion = useMemo(() => typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches, [])
   useEffect(() => () => geometry.dispose(), [geometry])
-  const apply = (progress) => {
-    if (!mesh.current) return
-    parts.forEach((part, i) => {
-      const falls = falling.current.has(part.id), motion = sampleDebrisFall(part, falls ? progress : 1.1, (i % 7) * 0.022)
-      dummy.position.set(...motion.position)
-      dummy.rotation.set(motion.remaining * Math.sin(i) * 1.4, part.rotation[1] + motion.remaining * 2.2, motion.remaining * Math.cos(i) * 1.2)
-      dummy.scale.set(...part.size); dummy.updateMatrix(); mesh.current.setMatrixAt(i, dummy.matrix)
-    })
-    mesh.current.instanceMatrix.needsUpdate = true
+  const place = (part, i, progress) => {
+    const motion = sampleDebrisFall(part, progress, (i % 7) * 0.022)
+    dummy.position.set(...motion.position)
+    dummy.rotation.set(motion.remaining * Math.sin(i) * 1.4, part.rotation[1] + motion.remaining * 2.2, motion.remaining * Math.cos(i) * 1.2)
+    dummy.scale.set(...part.size); dummy.updateMatrix(); mesh.current.setMatrixAt(i, dummy.matrix)
   }
   useLayoutEffect(() => {
     const old = previous.current
-    falling.current = detailed && !reducedMotion && old && year > old.year ? new Map(parts.filter((part) => !old.ids.has(part.id)).map((part) => [part.id, true])) : new Map()
+    const animate = detailed && !reducedMotion && old && year > old.year
+    falling.current = []
+    parts.forEach((part, i) => {
+      const moves = animate && !old.ids.has(part.id)
+      if (moves) falling.current.push(i)
+      place(part, i, moves ? 0 : 1.1)
+    })
+    mesh.current.instanceMatrix.needsUpdate = true
     started.current = performance.now(); previous.current = { ids: new Set(parts.map((part) => part.id)), year }
-    apply(falling.current.size ? 0 : 1)
   }, [parts, year, detailed, reducedMotion])
   useLayoutEffect(() => {
     parts.forEach((part, i) => mesh.current.setColorAt(i, new Color(surfaceColor({ ...part, kind: 'rubbleMound' }, overlay, config.sunlight))))
     if (mesh.current.instanceColor) mesh.current.instanceColor.needsUpdate = true
   }, [parts, overlay, config.sunlight])
   useFrame(() => {
-    if (!falling.current.size) return
+    if (!falling.current.length) return
     const progress = (performance.now() - started.current) / 900
-    apply(progress)
-    if (progress >= 1.1) { apply(1.1); falling.current.clear() }
+    for (const i of falling.current) place(parts[i], i, progress)
+    mesh.current.instanceMatrix.needsUpdate = true
+    if (progress >= 1.1) falling.current = []
   })
   return <instancedMesh ref={mesh} args={[geometry, null, parts.length]} frustumCulled={false} castShadow={detailed} receiveShadow><meshStandardMaterial roughness={1} side={DoubleSide} /></instancedMesh>
 }

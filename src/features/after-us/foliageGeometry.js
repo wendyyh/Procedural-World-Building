@@ -5,6 +5,7 @@ import { randomFactory } from './worldMath.js'
 // Each species has its own silhouette. Curved, indexed leaf surfaces share
 // normals along their midrib, so lighting stays soft even at miniature scale.
 class PlantMesh {
+  constructor(detailed) { this.detailed = detailed }
   positions = []; colors = []; indices = []
   vertex(point, shade = 1) {
     const index = this.positions.length / 3
@@ -12,6 +13,7 @@ class PlantMesh {
     return index
   }
   leaf(origin, direction, length, width, shade = 1, curl = 0.12, segments = 5) {
+    if (!this.detailed) segments = Math.min(segments, 2)
     const along = new Vector3(...direction).normalize()
     const across = new Vector3().crossVectors(along, Math.abs(along.y) > 0.94 ? new Vector3(0, 0, 1) : new Vector3(0, 1, 0)).normalize()
     const normal = new Vector3().crossVectors(across, along).normalize()
@@ -26,7 +28,8 @@ class PlantMesh {
     }
     for (let row = 0; row < segments; row += 1) for (let col = 0; col < 2; col += 1) {
       const a = start + row * 3 + col, b = a + 3
-      this.indices.push(a, b, a + 1, a + 1, b, b + 1)
+      if (row > 0) this.indices.push(a, b, a + 1)
+      if (row < segments - 1) this.indices.push(a + 1, b, b + 1)
     }
   }
   ivyLeaf(origin, size, side, shade = 1) {
@@ -37,6 +40,7 @@ class PlantMesh {
     for (let i = 0; i < rim.length; i++) this.indices.push(center, rim[i], rim[(i + 1) % rim.length])
   }
   branch(a, b, radius, shade = 0.8, sides = 5) {
+    if (!this.detailed && radius < .03) sides = 3
     const direction = new Vector3(...b).sub(new Vector3(...a)).normalize()
     const right = new Vector3().crossVectors(direction, Math.abs(direction.y) > 0.95 ? new Vector3(1, 0, 0) : new Vector3(0, 1, 0)).normalize()
     const forward = new Vector3().crossVectors(direction, right).normalize(), start = this.positions.length / 3
@@ -71,7 +75,7 @@ export function foliageColor(species, variation, humidity) {
 }
 
 export function createPlantGeometry(species, detailed = true) {
-  const mesh = new PlantMesh(), random = randomFactory(67133 + species.length * 9127)
+  const mesh = new PlantMesh(detailed), random = randomFactory(67133 + species.length * 9127)
   if (species === 'fern') {
     for (let frond = 0; frond < (detailed ? 8 : 5); frond += 1) {
       const angle = frond * 2.399, length = 0.9 + random() * 0.35, point = (t) => [Math.cos(angle) * length * t, 0.035 + Math.sin(t * 2.7) * length * 0.62, Math.sin(angle) * length * t]
@@ -126,7 +130,7 @@ export function createPlantGeometry(species, detailed = true) {
 }
 
 export function createTreeGeometry(species, detailed = true) {
-  const leaves = new PlantMesh(), wood = new PlantMesh(), random = randomFactory(7781 + species.length)
+  const leaves = new PlantMesh(detailed), wood = new PlantMesh(detailed), random = randomFactory(7781 + species.length)
   const slender = species === 'birch', willow = species === 'willow', count = detailed ? 7 : 5
   const lean = slender ? 0.08 : -0.04
   wood.branch([0, 0, 0], [lean, 0.75, 0], slender ? 0.035 : 0.06, 1, 7)

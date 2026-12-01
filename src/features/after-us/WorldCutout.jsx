@@ -9,7 +9,7 @@ import { canalX, cellAt, PALETTE, terrainAt, waterHeight } from './worldModel.js
 import { createExcavation, excavationShader, EXCAVATION_DEPTH } from './cutoutGeology.js'
 import { createPreviewData, createPreviewSnapshot, createPreviewStructure, interpolatePreview, previewFrame, previewStructureYear, previewTreeSize, SLICE_RADIUS, sliceBoundary } from './previewModel.js'
 
-const SHADOWS = { type: PCFShadowMap }
+const SHADOWS = { type: PCFShadowMap, autoUpdate: false, needsUpdate: true }
 const CAMERA = { position: [27, 24, 30], zoom: 14, near: 0.1, far: 140 }
 let cachedData
 const getData = () => cachedData || (cachedData = createPreviewData())
@@ -115,17 +115,33 @@ function PreviewCamera({ reducedMotion }) {
 }
 
 function Evolution({ data, animation, fadeRef, active, reducedMotion }) {
-  const elapsed = useRef(0), previousTime = useRef(null), { invalidate } = useThree()
+  const elapsed = useRef(0), previousTime = useRef(null), lastShadow = useRef(-1)
+  const { invalidate, gl } = useThree()
   const [structureYear, setStructureYear] = useState(reducedMotion ? 60 : 0)
-  const structure = useMemo(() => createPreviewStructure(data, structureYear), [data, structureYear])
+  const worker = useRef(null), prepared = useRef(null)
+  const structure = useMemo(() => prepared.current?.year === structureYear ? prepared.current.structure : createPreviewStructure(data, structureYear), [data, structureYear])
+  useEffect(() => {
+    if (reducedMotion || typeof Worker === 'undefined') return
+    const instance = new Worker(new URL('./previewStructure.worker.js', import.meta.url), { type: 'module' })
+    worker.current = instance
+    instance.onmessage = event => { prepared.current = event.data }
+    instance.onerror = () => { worker.current = null; instance.terminate() }
+    instance.postMessage({ model: data.model, config: data.config })
+    return () => { worker.current = null; prepared.current = null; instance.terminate() }
+  }, [data, reducedMotion])
+  useEffect(() => {
+    if (active) worker.current?.postMessage({ year: structureYear === 80 ? 0 : structureYear + 2 })
+  }, [active, structureYear])
   const { parts } = structure
   useLayoutEffect(() => {
     // Vines and rooftop plants use the supports of the geometry on screen.
     animation.current.snapshot.structures = structure.structures
     animation.current.snapshot.environment = structure.environment
+    animation.current.tick += 1
+    gl.shadowMap.needsUpdate = true
     if (fadeRef.current) fadeRef.current.dataset.structureYear = String(structureYear)
     invalidate()
-  }, [animation, fadeRef, structure, structureYear, invalidate])
+  }, [animation, fadeRef, structure, structureYear, invalidate, gl])
   useEffect(() => {
     previousTime.current = null
     invalidate()
@@ -142,8 +158,14 @@ function Evolution({ data, animation, fadeRef, active, reducedMotion }) {
     const frame = reducedMotion ? { year: 60, opacity: 1 } : previewFrame(elapsed.current)
     const nextYear = previewStructureYear(frame.year)
     if (nextYear !== structureYear) setStructureYear(nextYear)
-    interpolatePreview(data.snapshots, frame.year, animation.current.snapshot)
-    animation.current.tick += 1
+    if (frame.year !== animation.current.snapshot.year) {
+      interpolatePreview(data.snapshots, frame.year, animation.current.snapshot)
+      animation.current.tick += 1
+      if (elapsed.current - lastShadow.current >= .15) {
+        gl.shadowMap.needsUpdate = true
+        lastShadow.current = elapsed.current
+      }
+    }
     if (fadeRef.current) {
       fadeRef.current.style.opacity = String(frame.opacity)
       const year = String(Math.round(frame.year))

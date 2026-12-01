@@ -1,36 +1,18 @@
-import { useEffect } from 'react'
-import { useThree } from '@react-three/fiber'
+import { useEffect, useRef } from 'react'
+import { useFrame } from '@react-three/fiber'
 
 const windTime = { value: 0 }
 
 export function WorldBreeze() {
-  const invalidate = useThree(state => state.invalidate)
+  const reduced = useRef(false)
   useEffect(() => {
     const motion = matchMedia('(prefers-reduced-motion: reduce)')
-    let timer
-    function tick() {
-      windTime.value = performance.now() / 1000
-      invalidate()
-    }
-    function resume() {
-      clearInterval(timer)
-      if (!document.hidden && !motion.matches) {
-        tick()
-        timer = setInterval(tick, 50)
-      } else {
-        windTime.value = 0
-        invalidate()
-      }
-    }
-    resume()
-    motion.addEventListener('change', resume)
-    document.addEventListener('visibilitychange', resume)
-    return () => {
-      clearInterval(timer)
-      motion.removeEventListener('change', resume)
-      document.removeEventListener('visibilitychange', resume)
-    }
-  }, [invalidate])
+    const update = () => { reduced.current = motion.matches }
+    update()
+    motion.addEventListener('change', update)
+    return () => motion.removeEventListener('change', update)
+  }, [])
+  useFrame(() => { windTime.value = reduced.current ? 0 : performance.now() / 1000 })
   return null
 }
 

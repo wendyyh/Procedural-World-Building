@@ -231,7 +231,7 @@ for (const species of plantForms) {
 const workerURL = new URL('../src/features/after-us/district.worker.js', import.meta.url).href
 const bootstrap = `import { parentPort } from 'node:worker_threads'; globalThis.self={postMessage:(message)=>parentPort.postMessage(message)}; await import(${JSON.stringify(workerURL)}); parentPort.on('message',(data)=>self.onmessage({data}));`
 const worker = new Worker(new URL(`data:text/javascript,${encodeURIComponent(bootstrap)}`))
-function view(epoch, center, known = [], years = DEFAULT_AGE, config = DEFAULT_WORLD) {
+function view(epoch, center, known = [], years = DEFAULT_AGE, config = DEFAULT_WORLD, options = {}) {
   return new Promise((resolve, reject) => {
     const timeout = setTimeout(() => { worker.off('message', listener); reject(new Error('District worker timed out')) }, 8000)
     const listener = (message) => {
@@ -239,7 +239,7 @@ function view(epoch, center, known = [], years = DEFAULT_AGE, config = DEFAULT_W
       clearTimeout(timeout); worker.off('message', listener); resolve(message)
     }
     worker.on('message', listener)
-    worker.postMessage({ type: 'view', epoch, seed: config.seed, center, config, year: years, known })
+    worker.postMessage({ type: 'view', epoch, seed: config.seed, center, config, year: years, known, ...options })
   })
 }
 try {
@@ -257,5 +257,15 @@ try {
   let last = warm
   for (let x = 2; x < 58; x += 1) last = await view(x + 6, { x, z: 0 })
   assert.ok(last.key === '2:0' && last.cachedDistricts <= 25 && last.cachedSnapshots <= 25, 'Exploring must keep worker caches bounded')
+  const parcel = { x: 1, z: 0 }
+  const first = await view(100, parcel, [], 0, DEFAULT_WORLD, { full: true })
+  assert.ok(first.prepared.attributes.position.length > 0)
+  const aged = await view(101, parcel, [first.key], 5, DEFAULT_WORLD, { full: true, gardenYears: { [first.key]: 0 } })
+  assert.equal(aged.prepared.attributes, undefined, 'Advancing time must reuse the static scenery already on screen')
+  assert.equal(aged.prepared.year, 5)
+  const stable = await view(102, parcel, [first.key], 5, { ...DEFAULT_WORLD, sunlight: .5 }, { full: true, gardenYears: { [first.key]: 5 } })
+  assert.equal(stable.prepared, undefined, 'A lighting change must reuse both the scenery and established shrubs')
+  const repainted = await view(103, parcel, [first.key], 5, { ...DEFAULT_WORLD, waterLevel: .9 }, { full: true })
+  assert.ok(repainted.prepared.attributes.position.length > 0, 'A new shoreline needs fresh scenery')
   console.log(`After Us verified: curved overview cutout, cached growth interpolation, autoplay loop, continuous daily lighting, midnight wrap, automatic clock, continuous districts, caretaker rules, time previews, seeded building controls, constrained layouts, material-dependent structural aging, continuous fractured walls, attached architectural details, supported slabs, layered rubble, settling animation, support-aware vines, opening habitats, habitat-specific botanical forms, finite smooth leaf meshes, varied roof silhouettes, curved frame attachments, prioritized streaming, shared species geometry, and bounded caches. Cold district computation: ${cold.computeMs.toFixed(1)} ms; warm preview: ${warm.computeMs.toFixed(1)} ms.`)
 } finally { await worker.terminate() }

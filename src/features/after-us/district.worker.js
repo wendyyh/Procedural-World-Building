@@ -29,9 +29,9 @@ function tick() {
   if (!snapshot) { snapshot = advanceWorld(model, current.config, current.year); snapshots.set(snapshotKey, snapshot); trim(snapshots, WORLD_TILE_COUNT) }
   let prepared
   const transfers=[]
-  if(current.full && !model.wallGarden){
+  const gardenYear = current.gardenYears?.[key]
+  if(current.full && !model.wallGarden && gardenYear !== current.year){
     const water=waterHeight(current.config)
-    const mesh=gardenMesh(model,water,null,false)
     function transferAttributes(geometry){
       const attributes={}
       for(const [name,attribute] of Object.entries(geometry.attributes)){
@@ -43,7 +43,9 @@ function tick() {
     const bushes=remnantSites(model,water).filter(site=>site.kind==='scrub').map(site=>
       berryMesh(berrySeed(site),Math.floor(8+current.year),false).translate(site.x,site.y,site.z))
     const scrub=bushes.length ? mergeGeometries(bushes) : null
-    prepared={water,year:current.year,attributes:transferAttributes(mesh),scrub:scrub && transferAttributes(scrub)}
+    prepared={water,year:current.year,scrub:scrub && transferAttributes(scrub)}
+    // Soil, masonry and reeds depend on terrain and water, not simulated age.
+    if (gardenYear === undefined) prepared.attributes = transferAttributes(gardenMesh(model,water,null,false))
 
   }
   self.postMessage({ prepared, type: 'district', epoch: current.epoch, key, x: job.x, z: job.z, model: current.known.includes(key) ? undefined : model, snapshot, computeMs: performance.now() - start, cachedDistricts: geometry.size, cachedSnapshots: snapshots.size },transfers)

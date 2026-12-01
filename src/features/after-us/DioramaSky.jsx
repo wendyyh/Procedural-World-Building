@@ -4,13 +4,13 @@ import { useMemo } from 'react'
 // so the horizon keeps the current season and loses its warmth after sunset.
 export function DioramaSky({ lighting }) {
   const uniforms = useMemo(() => ({ sky: { value: lighting.sky } }), [lighting])
-  return <mesh frustumCulled={false} renderOrder={-1000} raycast={() => null}>
+  return <mesh frustumCulled={false} renderOrder={1000} raycast={() => null}>
     <planeGeometry args={[2, 2]} />
-    <shaderMaterial uniforms={uniforms} depthTest={false} depthWrite={false} toneMapped={false}
+    <shaderMaterial uniforms={uniforms} depthWrite={false} toneMapped={false}
       vertexShader={`varying vec2 skyUv;
         void main() {
           skyUv = uv;
-          gl_Position = vec4(position.xy, 0.999, 1.0);
+          gl_Position = vec4(position.xy, 1.0, 1.0);
         }`}
       fragmentShader={`uniform vec3 sky;
         varying vec2 skyUv;

@@ -19,8 +19,9 @@ function fromAttributes(attributes){
 
 export const GardenSurfaces=memo(function GardenSurfaces({model,water,visit,detailed,year=0,prepared}){
   const batch=!detailed && prepared?.water===water && prepared.year===year ? prepared : null
-  const geometry=useMemo(()=>batch ? fromAttributes(batch.attributes) : gardenMesh(model,water,visit,detailed),[model,water,visit,detailed,batch])
-  const scrub=useMemo(()=>batch?.scrub && fromAttributes(batch.scrub),[batch])
+  const attributes=batch?.attributes, scrubAttributes=batch?.scrub
+  const geometry=useMemo(()=>attributes ? fromAttributes(attributes) : gardenMesh(model,water,visit,detailed),[model,water,visit,detailed,attributes])
+  const scrub=useMemo(()=>scrubAttributes && fromAttributes(scrubAttributes),[scrubAttributes])
   useEffect(()=>()=>scrub?.dispose(),[scrub])
   useEffect(()=>()=>geometry.dispose(),[geometry])
   const bushes=useMemo(()=>[...remnantSites(model,water).filter(s=>s.kind==='scrub'),...(visit?.shrubs ?? [])],[model,water,visit])
