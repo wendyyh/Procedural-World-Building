@@ -11,7 +11,7 @@ import { housingDesigns } from './housingDesigns.js'
 import { CHUNK_SIZE, DEFAULT_WORLD, districtGroundAt } from './worldModel.js'
 import { createDayClock } from './dayNight.js'
 
-function HousingSurvey({ seed, settings, season, onClose }) {
+export function VirtualPlayerBuild({ seed, settings, season }) {
   const [world, setWorld] = useState(() => ({ ...newPlayerWorld(), seed }))
   const [step, setStep] = useState(0), [running, setRunning] = useState(true)
   const [message, setMessage] = useState('Surveying the starting parcel.')
@@ -65,7 +65,7 @@ function HousingSurvey({ seed, settings, season, onClose }) {
     return () => clearTimeout(timer)
   }, [ready, done, running, observe, next])
   return <main className="after-world builder-world">
-    <section className="after-stage builder-stage tool-explore" aria-label="Virtual player habitat survey">
+    <section className="after-stage builder-stage tool-explore" aria-label="Watch the virtual player build">
       <AfterUsScene tiles={stream.tiles} config={config} overlay="natural" siteMarker={marker} focus={cameraFocus} onFocus={setCameraFocus} jump={jump} dayClock={clock}
         debug={{ agents: observe }} editor={{ mode: 'explore', model: showRules && survey ? entry.model : null, fieldCells: showRules ? survey?.cells : undefined, habitatEditingDisabled: true, onObserve: () => setObserve(true), onCloseObserver: () => setObserve(false) }} />
     </section>
@@ -93,17 +93,12 @@ function HousingSurvey({ seed, settings, season, onClose }) {
         {built.map(item => <option key={item.design.name}>{item.design.name}</option>)}</select></label>}
       <div>{!done && <button onClick={() => setRunning(!running)}>{running ? 'Pause player' : 'Resume player'}</button>}
         {!running && !done && <button disabled={!ready || observe} onClick={next}>Next action</button>}
-        <button onClick={onClose}>Play as human</button></div>
+        <button onClick={() => { location.hash = 'world' }}>Back to neighborhood</button></div>
     </aside>
   </main>
 }
 
-export function AutomaticPlay(props) {
-  const [survey, setSurvey] = useState(false)
-  return survey ? <HousingSurvey {...props} /> : <GardenVisit {...props} onSurvey={() => setSurvey(true)} />
-}
-
-function GardenVisit({ world, seed, settings, season, onClose, onSurvey }) {
+export function GardenVisit({ world, seed, settings, season }) {
   const [year, setYear] = useState(0)
   const clock = useGardenClock(year, setYear, true)
   const dayClock = useRef(createDayClock(15))
@@ -118,6 +113,6 @@ function GardenVisit({ world, seed, settings, season, onClose, onSurvey }) {
     <aside className="virtual-player-panel"><small>Automatic observation · Year {shownYear}</small><h2>The old garden wall</h2>
       <p role="status">{gardenNote(clock.time, visit)}</p>
       <div>{!clock.running && <button onClick={clock.start}>Watch five more years</button>}
-        <button onClick={onClose}>Return to my parcel</button><button onClick={onSurvey}>Housing survey</button></div>
+        <button onClick={() => { location.hash = 'parcel' }}>Return to my parcel</button></div>
     </aside></main>
 }

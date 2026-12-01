@@ -64,7 +64,7 @@ Routes are URL fragments appended to the running application's address.
 
 ## After Us world
 
-**Build → plant → let it grow → explore.** Open `#world` for the first playable builder.
+**Build your world** opens the 5 × 5 neighborhood. Choose a parcel and select **Open parcel** to build there. The small **Watch virtual player build** link under the parcel name opens an automatic demonstration in a temporary world. The player picks a site, builds a house, then checks for feeding and resting spots. **Trace decision** shows how it chose the site.
 
 - **Parcel placement** checks the whole footprint against protected land, streets, canals, railway corridors, buildings and planted roots. Sow on dry open ground or anchor ivy to a standing wall.
 - **Neighborhood free placement** allows overlapping buildings and planting on existing surfaces. Building footprints still keep protected hills and shorelines open. Ivy can trail on the ground or attach to a standing wall.
@@ -103,7 +103,7 @@ The landing page presents a draggable, rotatable diorama using the same architec
 - **Interactive viewing:** drag with a mouse or one finger to rotate; use arrow keys when the canvas is focused. Double-click or press Home to restore the opening view. The growth loop continues while rotating.
 - **Six varied buildings:** a broader five-storey block, three-storey residence, two-storey arcade, low cottage, workshop, and domed conservatory. Staggered footprints leave alleys and open space around the railway and canal.
 - **An excavated land section:** a curved outline, deep layered soil, embedded stones and brick fragments, exposed roots, and a softly fading underside. A transparent canvas blends the model into the page background.
-- **A 32-second growth loop:** bare ruins transition to mature vegetation, hold for eight seconds, and fade before restarting. Five cached ecological states cover Years 0–80; the architecture stays at its prepared Year 32 condition throughout this presentation loop.
+- **A 68-second succession loop** follows the district from intact roofs to fallen masonry across 80 simulated years. Saplings establish at different times and grow slowly enough to keep the changing rooflines in view. The mature landscape holds for eight seconds before fading into the next cycle.
 - **Reduced activity when appropriate:** rendering pauses offscreen and in hidden tabs. Reduced-motion preferences display a still Year 60 scene.
 
 The [visual system and streaming notes](docs/planning/after-us-visual-system.md) document the shared terrain, architecture, vegetation, palette, and lighting direction.
@@ -143,7 +143,7 @@ React manages navigation and controls; React Three Fiber and Three.js render the
 - A **module worker** prepares the active district first, then nearby districts within a two-district radius. New requests supersede obsolete queued work.
 - **Bounded caches** retain generated district models and selected-year snapshots. Nearby districts use detailed architecture and foliage; distant districts use simpler geometry.
 - **Shared meshes and instancing** reuse botanical forms and repeated structural parts. Visible foliage instances are packed into reusable buffers.
-- The **overview** prepares geometry and ecological snapshots once, then interpolates growth and updates instance transforms and ground colors at up to 30 frames per second.
+- The **overview** prepares the terrain and five ecological snapshots once. It rebuilds the visible architecture every two simulated years and interpolates foliage and ground cover at up to 30 frames per second.
 
 | Source | Responsibility |
 | --- | --- |

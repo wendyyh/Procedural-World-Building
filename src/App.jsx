@@ -312,12 +312,16 @@ function getViewFromHash() {
   if (hash === '#experiments') return 'experiments'
   if (hash === '#field-study') return 'field-study'
   if (hash === '#world') return 'world'
+  if (hash === '#parcel') return 'parcel'
+  if (hash === '#virtual-player') return 'virtual-player'
+  if (hash === '#garden-visit') return 'garden-visit'
   if (hash === '#architecture') return 'architecture'
   return 'overview'
 }
 
 export default function App() {
   const [view, setView] = useState(getViewFromHash)
+  const inWorld = ['world', 'parcel', 'virtual-player', 'garden-visit'].includes(view)
   const [config, setConfig] = useState(DEFAULT_CONFIG)
   const [wireframe, setWireframe] = useState(false)
   const [contours, setContours] = useState(true)
@@ -345,7 +349,7 @@ export default function App() {
 
   return (
     <>
-      {!['world', 'architecture'].includes(view) && <nav className="site-nav" aria-label="Portfolio navigation">
+      {!inWorld && view !== 'architecture' && <nav className="site-nav" aria-label="Portfolio navigation">
         <a className="site-brand" href="#overview" aria-label="After Us overview">
           <AfterUsBrand />
         </a>
@@ -363,7 +367,7 @@ export default function App() {
           </div>
         </nav>
       )}
-      {view === 'overview' ? <Overview /> : view === 'field-study' ? <PerchStudy /> : view === 'world' ? <AfterUsWorld /> : view === 'architecture' ? <BuildingViewer /> : view === 'experiments' ? <ExperimentIndex /> : view === 'noise' ? <NoiseLab /> : view === 'scatter' ? <ScatteringStudy /> : view === 'paths' ? <PathwaysStudy config={pathConfig} setConfig={setPathConfig} /> : view === 'flow' ? <FlowFieldStudy pathConfig={pathConfig} /> : view === 'shaders' ? <ShaderLab /> : view === 'branching' ? <BranchingForms /> : view === 'worldlines' ? <WorldlinesStudy /> : view === 'voxel' ? (
+      {view === 'overview' ? <Overview /> : view === 'field-study' ? <PerchStudy /> : inWorld ? <AfterUsWorld view={view} /> : view === 'architecture' ? <BuildingViewer /> : view === 'experiments' ? <ExperimentIndex /> : view === 'noise' ? <NoiseLab /> : view === 'scatter' ? <ScatteringStudy /> : view === 'paths' ? <PathwaysStudy config={pathConfig} setConfig={setPathConfig} /> : view === 'flow' ? <FlowFieldStudy pathConfig={pathConfig} /> : view === 'shaders' ? <ShaderLab /> : view === 'branching' ? <BranchingForms /> : view === 'worldlines' ? <WorldlinesStudy /> : view === 'voxel' ? (
         <VoxelStudy
           config={voxelConfig}
           setConfig={setVoxelConfig}

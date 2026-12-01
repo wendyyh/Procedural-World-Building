@@ -70,7 +70,7 @@ function VineStems({ model, snapshot, animation }) {
   return <instancedMesh ref={ref} args={[null, null, segments.length]} frustumCulled={false}><cylinderGeometry args={[0.7, 1, 1, 5]} /><meshStandardMaterial color="#637345" roughness={1} /></instancedMesh>
 }
 
-function TreeBatch({ plants, species, snapshot, config, detailed, animation }) {
+function TreeBatch({ plants, species, snapshot, config, detailed, animation, sizeForTree }) {
   const trunks = useRef(), crowns = useRef(), dummy = useMemo(() => new Object3D(), [])
   const geometry = useMemo(() => foliageAsset(species, detailed), [species, detailed])
   const colors = useMemo(() => plants.map((plant) => seasonalFoliage(foliageColor(species, plant.variation, config.humidity), config.season, plant.variation, species)), [plants, species, config.humidity, config.season])
@@ -79,7 +79,8 @@ function TreeBatch({ plants, species, snapshot, config, detailed, animation }) {
     plants.forEach((plant, i) => {
       const growth = plantGrowth(plant, 'trees', current, config)
       if (growth <= 0.1) return
-      const size = treeSize(plant,growth,current.year,config)
+      const size = sizeForTree(plant, growth, current.year, config)
+      if (size <= 0) return
       dummy.position.set(plant.x, plant.y, plant.z); dummy.rotation.set(0, plant.rotation, 0)
       dummy.scale.setScalar(Math.max(0.0001, size)); dummy.updateMatrix()
       trunks.current.setMatrixAt(visible, dummy.matrix); crowns.current.setMatrixAt(visible, dummy.matrix)
@@ -88,7 +89,7 @@ function TreeBatch({ plants, species, snapshot, config, detailed, animation }) {
     trunks.current.count = visible; crowns.current.count = config.season === 'winter' ? 0 : visible
     trunks.current.instanceMatrix.needsUpdate = true; crowns.current.instanceMatrix.needsUpdate = true
     if (crowns.current.instanceColor) crowns.current.instanceColor.needsUpdate = true
-  }, [plants, config, dummy, colors])
+  }, [plants, config, dummy, colors, sizeForTree])
   useSnapshotAnimation(snapshot, animation, apply)
   return <group>
     <instancedMesh ref={trunks} args={[geometry.wood, null, plants.length]} frustumCulled={false} castShadow={detailed}><meshStandardMaterial color={species === 'birch' ? '#eee9db' : '#84755e'} vertexColors roughness={1} /></instancedMesh>
@@ -126,7 +127,7 @@ function Flowers({ plants, snapshot, config, animation }) {
   </group>
 }
 
-export function UrbanFoliage({ model, snapshot, config, detailed, animation }) {
+export function UrbanFoliage({ model, snapshot, config, detailed, animation, sizeForTree = treeSize }) {
   const groups = useMemo(() => {
     const result = {}
     for (const type of ['pioneers', 'shrubs', 'vines', 'roof', 'trees']) model.candidates[type].forEach((plant, i) => {
@@ -138,7 +139,7 @@ export function UrbanFoliage({ model, snapshot, config, detailed, animation }) {
   }, [model, detailed])
   return <group>
     {Object.entries(groups).map(([species, plants]) => ['broadleaf', 'birch', 'willow'].includes(species)
-      ? <TreeBatch key={species} plants={plants} species={species} snapshot={snapshot} config={config} detailed={detailed} animation={animation} />
+      ? <TreeBatch key={species} plants={plants} species={species} snapshot={snapshot} config={config} detailed={detailed} animation={animation} sizeForTree={sizeForTree} />
       : <PlantBatch key={species} plants={plants} species={species} snapshot={snapshot} config={config} detailed={detailed} animation={animation} />)}
     {detailed && <><VineStems model={model} snapshot={snapshot} animation={animation} /><Flowers plants={model.candidates.flowers} snapshot={snapshot} config={config} animation={animation} /></>}
   </group>

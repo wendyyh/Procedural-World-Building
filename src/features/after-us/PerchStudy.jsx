@@ -63,7 +63,7 @@ export function PerchStudy() {
   return <main className="perch-study">
     <header className="perch-heading">
       <div><p className="perch-kicker">Garden wall field study</p><h1>Where does the berry land?</h1></div>
-      <a href="#world">Back to the parcel ↗</a>
+      <a href="#parcel">Back to the parcel ↗</a>
     </header>
     <div className="perch-spread">
       <figure className="perch-figure">

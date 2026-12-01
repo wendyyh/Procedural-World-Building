@@ -1,4 +1,4 @@
-import { memo, useEffect, useLayoutEffect, useMemo, useRef } from 'react'
+import { memo, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { Canvas, useFrame, useThree } from '@react-three/fiber'
 import { OrbitControls } from '@react-three/drei'
 import { BufferAttribute, BufferGeometry, Color, PCFShadowMap } from 'three'
@@ -7,7 +7,7 @@ import { ArchitectureSurfaces, DebrisInstances } from './ArchitectureSurfaces.js
 import { UrbanFoliage } from './UrbanFoliage.jsx'
 import { canalX, cellAt, PALETTE, terrainAt, waterHeight } from './worldModel.js'
 import { createExcavation, excavationShader, EXCAVATION_DEPTH } from './cutoutGeology.js'
-import { createPreviewData, createPreviewSnapshot, interpolatePreview, previewFrame, SLICE_RADIUS, sliceBoundary } from './previewModel.js'
+import { createPreviewData, createPreviewSnapshot, createPreviewStructure, interpolatePreview, previewFrame, previewStructureYear, previewTreeSize, SLICE_RADIUS, sliceBoundary } from './previewModel.js'
 
 const SHADOWS = { type: PCFShadowMap }
 const CAMERA = { position: [27, 24, 30], zoom: 14, near: 0.1, far: 140 }
@@ -115,16 +115,33 @@ function PreviewCamera({ reducedMotion }) {
 }
 
 function Evolution({ data, animation, fadeRef, active, reducedMotion }) {
-  const elapsed = useRef(0), { invalidate } = useThree()
+  const elapsed = useRef(0), previousTime = useRef(null), { invalidate } = useThree()
+  const [structureYear, setStructureYear] = useState(reducedMotion ? 60 : 0)
+  const structure = useMemo(() => createPreviewStructure(data, structureYear), [data, structureYear])
+  const { parts } = structure
+  useLayoutEffect(() => {
+    // Vines and rooftop plants use the supports of the geometry on screen.
+    animation.current.snapshot.structures = structure.structures
+    animation.current.snapshot.environment = structure.environment
+    if (fadeRef.current) fadeRef.current.dataset.structureYear = String(structureYear)
+    invalidate()
+  }, [animation, fadeRef, structure, structureYear, invalidate])
   useEffect(() => {
+    previousTime.current = null
     invalidate()
     if (!active) return undefined
     const interval = window.setInterval(invalidate, 1000 / 30)
     return () => window.clearInterval(interval)
   }, [active, reducedMotion, invalidate])
-  useFrame((_, delta) => {
-    if (active) elapsed.current += Math.min(delta, 0.1)
+  useFrame(() => {
+    if (active) {
+      const now = performance.now()
+      if (previousTime.current !== null) elapsed.current += (now - previousTime.current) / 1000
+      previousTime.current = now
+    }
     const frame = reducedMotion ? { year: 60, opacity: 1 } : previewFrame(elapsed.current)
+    const nextYear = previewStructureYear(frame.year)
+    if (nextYear !== structureYear) setStructureYear(nextYear)
     interpolatePreview(data.snapshots, frame.year, animation.current.snapshot)
     animation.current.tick += 1
     if (fadeRef.current) {
@@ -133,7 +150,14 @@ function Evolution({ data, animation, fadeRef, active, reducedMotion }) {
       if (fadeRef.current.dataset.year !== year) fadeRef.current.dataset.year = year
     }
   }, -2)
-  return null
+  return <>
+    <ArchitectureSurfaces parts={parts.surfaces} config={data.config} overlay="natural" />
+    <ArchitectureSurfaces parts={parts.glazing} config={data.config} overlay="natural" transparent />
+    <DebrisInstances parts={parts.debris} year={structureYear} config={data.config} overlay="natural" detailed />
+    <BoxInstances parts={parts.boxes} config={data.config} overlay="natural" />
+    <TubeInstances parts={parts.tubes} config={data.config} overlay="natural" shadows />
+    <BoxInstances parts={parts.glass} config={data.config} overlay="natural" transparent />
+  </>
 }
 
 const CutoutScene = memo(function CutoutScene({ active, reducedMotion, fadeRef }) {
@@ -145,13 +169,7 @@ const CutoutScene = memo(function CutoutScene({ active, reducedMotion, fadeRef }
     <hemisphereLight args={['#f4e8d8', '#88977a', 1.15]} />
     <directionalLight position={[-12, 30, 20]} intensity={2.2} color="#ffe6c9" castShadow shadow-mapSize={[1024, 1024]} shadow-camera-left={-23} shadow-camera-right={23} shadow-camera-top={23} shadow-camera-bottom={-23} shadow-camera-far={90} shadow-normalBias={0.025} shadow-bias={-0.0001} shadow-radius={4} />
     <SliceTerrain data={data} animation={animation} />
-    <ArchitectureSurfaces parts={data.parts.surfaces} config={data.config} overlay="natural" />
-    <ArchitectureSurfaces parts={data.parts.glazing} config={data.config} overlay="natural" transparent />
-    <DebrisInstances parts={data.parts.debris} year={data.architectureSnapshot.year} config={data.config} overlay="natural" detailed />
-    <BoxInstances parts={data.parts.boxes} config={data.config} overlay="natural" />
-    <TubeInstances parts={data.parts.tubes} config={data.config} overlay="natural" shadows />
-    <BoxInstances parts={data.parts.glass} config={data.config} overlay="natural" transparent />
-    <UrbanFoliage model={data.model} config={data.config} snapshot={animation.current.snapshot} detailed animation={animation} />
+    <UrbanFoliage model={data.model} config={data.config} snapshot={animation.current.snapshot} detailed animation={animation} sizeForTree={previewTreeSize} />
     <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -EXCAVATION_DEPTH - 1.1, 0]}>
       <planeGeometry args={[37, 32]} />
       <shaderMaterial transparent depthWrite={false} vertexShader={`varying vec2 vUv;

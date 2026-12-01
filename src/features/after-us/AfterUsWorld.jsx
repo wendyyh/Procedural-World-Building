@@ -18,7 +18,7 @@ import { SEEDS } from './plantedEcology.js'
 import { wallCondition } from './buildingModel.js'
 import { ivyPlacement } from './ivyWall.js'
 import { ROOF_LABELS, housingDesigns, housingShape } from './housingDesigns.js'
-import { AutomaticPlay } from './AutomaticPlay.jsx'
+import { GardenVisit, VirtualPlayerBuild } from './AutomaticPlay.jsx'
 import { ParcelStudio } from './ParcelStudio.jsx'
 import { KitIcon } from './KitIcon.jsx'
 import './after-us.css'
@@ -49,17 +49,15 @@ function loadHistory() {
 const MODES = [['build', 'Build'], ['plant', 'Plant'], ['select', 'Select'], ['explore', 'Explore']]
 
 
-export function AfterUsWorld() {
+export function AfterUsWorld({ view }) {
   const [history, dispatch] = useReducer(historyReducer, undefined, loadHistory)
   const world = history.present
   const [season, setSeason] = useState(() => seasonName(world.season))
   const [settings, setSettings] = useState(() => world.settings ?? { ...DEFAULT_WORLD, weatheringRate: .55 })
   const [studio, setStudio] = useState(() => {
-    if(['dispersal','seam'].includes(flightMode) || ['neighborhood','planet'].includes(new URLSearchParams(location.search).get('view'))) return null
     const coords = world.studioParcel
-    return Array.isArray(coords) && coords.length === 2 && coords.every(Number.isSafeInteger) ? coords : null
+    return Array.isArray(coords) && coords.length === 2 && coords.every(Number.isSafeInteger) ? coords : [0, 0]
   })
-  const [automatic, setAutomatic] = useState(false)
   const [returnPoint, setReturnPoint] = useState(()=>flightMode==='seam' ? [WORLD_RADIUS,0] : [0,0])
   const [saveStatus, setSaveStatus] = useState('Saving your world…')
   const initialPreview=useRef({world,settings,season,studio})
@@ -75,15 +73,17 @@ export function AfterUsWorld() {
       setSaveStatus('Saved on this device')
     } catch { setSaveStatus('Storage unavailable · keep this tab open') }
   }, [world, settings, season, studio])
-  if (automatic) return <AutomaticPlay world={world} seed={world.seed} settings={settings} season={season} onClose={() => setAutomatic(false)} />
-  if (studio) return <ParcelStudio history={history} dispatch={dispatch} center={studio}
-    settings={settings} season={season} saveStatus={saveStatus} onAutomatic={() => setAutomatic(true)}
-    onClose={() => { setReturnPoint(studio.map(boundCoordinate)); setStudio(null) }} />
+  if (view === 'virtual-player') return <VirtualPlayerBuild seed={world.seed} settings={settings} season={season} />
+  if (view === 'garden-visit') return <GardenVisit world={world} seed={world.seed} settings={settings} season={season} />
+  if (view === 'parcel') return <ParcelStudio history={history} dispatch={dispatch} center={studio}
+    settings={settings} season={season} saveStatus={saveStatus} onWatchGarden={() => { location.hash = 'garden-visit' }}
+    onClose={() => { setReturnPoint(studio.map(boundCoordinate)); location.hash = 'world' }} />
   return <Neighborhood history={history} dispatch={dispatch} season={season} setSeason={setSeason}
-    settings={settings} setSettings={setSettings} onAutomatic={() => setAutomatic(true)} openStudio={setStudio} returnPoint={returnPoint} saveStatus={saveStatus} />
+    settings={settings} setSettings={setSettings} rememberParcel={setReturnPoint}
+    openStudio={coords => { setStudio(coords); location.hash = 'parcel' }} returnPoint={returnPoint} saveStatus={saveStatus} />
 }
 
-function Neighborhood({ history, dispatch, settings, setSettings, season, setSeason, openStudio, returnPoint, saveStatus, onAutomatic }) {
+function Neighborhood({ history, dispatch, settings, setSettings, season, setSeason, openStudio, returnPoint, saveStatus, rememberParcel }) {
   const world = history.present
   const [frameReady,setFrameReady]=useState(false)
   const [flight,setFlight]=useState(()=>['dispersal','seam'].includes(flightMode))
@@ -246,7 +246,12 @@ function Neighborhood({ history, dispatch, settings, setSettings, season, setSea
   return <main className="after-world builder-world">
         <section className={`after-stage builder-stage tool-${mode}`} aria-label="Build and plant your world" aria-busy={stream.pending || !frameReady} data-district-x={center.x} data-district-z={center.z} onPointerLeave={() => setHover(null)}>
           {stream.tiles.length===25 && <AfterUsScene inputReady={frameReady} onReady={setFrameReady} deposits={world.birdSeeds} onSeedDrop={previewYear===null ? visit=>dispatch({type:"seedDrop",visit}) : undefined} gardenVisit={world.gardenVisit} tiles={stream.tiles} config={sceneConfig} overlay={overlay} focus={focus} onFocus={onFocus} cameraRevision={cameraRevision} jump={jump} dayClock={dayClock} editor={editor} debug={debug} />}
-          <div className="builder-parcel-label"><span>NEIGHBORHOOD · 5 × 5 PARCELS</span><strong>{(picked ? stream.tiles.find(t=>t.model.key===picked.join(':'))?.model : model)?.name ?? 'Reading parcel…'}</strong><small>{selectedParcel.join(', ')}</small></div>
+          <div className="builder-parcel-label">
+            <span>NEIGHBORHOOD · 5 × 5 PARCELS</span>
+            <strong>{(picked ? stream.tiles.find(t=>t.model.key===picked.join(':'))?.model : model)?.name ?? 'Reading parcel…'}</strong>
+            <small>{selectedParcel.join(', ')}</small>
+            <a className="neighborhood-demo" href="#virtual-player" onClick={() => rememberParcel(selectedParcel)}>Watch virtual player build</a>
+          </div>
           {(stream.tiles.length<25 || !frameReady) && <div className="after-world-loading" role="status">{stream.error ?? (stream.tiles.length<25 ? `Preparing neighborhood · ${stream.tiles.length}/25 parcels` : 'Rendering neighborhood…')}</div>}
           {stream.error && stream.active && <div className="after-stream-error" role="alert">{stream.error}</div>}
           {(mode !== 'plant' && (invalid || mode === 'move')) && <div className={`builder-placement-hint ${invalid ? 'is-invalid' : ''}`} aria-live="polite">{hover && invalid ? invalid : mode === 'build' ? 'Click to place · R to rotate footprint' : mode === 'plant' ? seedKind === 'ivy' ? 'Ready · Click this building to plant ivy' : `Ready · Click to plant ${SEEDS[seedKind].name.toLowerCase()}` : mode === 'move' ? 'Click a new position · Esc to cancel' : mode === 'select' ? 'Click a building or seed marker to edit' : 'Arrow keys or drag to explore'}</div>}
@@ -264,7 +269,6 @@ function Neighborhood({ history, dispatch, settings, setSettings, season, setSea
         <button className="builder-panel-toggle world-disclosure" type="button" aria-expanded={ecosystemExpanded} aria-controls="ecosystem-panel-body" onClick={() => setEcosystemExpanded(value => !value)}><span>Ecosystem</span><DisclosureChevron /></button>
         <div className="builder-panel-body" id="ecosystem-panel-body" hidden={!ecosystemExpanded}>
         <div className="builder-panel-content">
-          <button className="builder-secondary" onClick={onAutomatic}>Play automatically</button>
           <EcosystemControls season={season} setSeason={setSeason} config={config} update={updateSetting} year={year} currentYear={world.year} setYear={changeYear} playing={playing} setPlaying={setPlaying} speed={speed} setSpeed={setSpeed} dayClock={dayClock} stats={stats} entry={stream.active} pending={stream.pending} applyBuildings={(values) => { edit(current => reshapeStarterBuildings(current, values)); setSettings(current => ({ ...current, ...values })); setNotice('Starter buildings updated. Undo restores the previous layout.') }} generateWorld={(seed) => { edit(() => world.wallGarden ? { ...newPlayerWorld(), seed, wallGarden: true, emptyStart: true } : withStarterPlanting(withStarterNeighborhood({ ...newPlayerWorld(), seed }))); navigate(0, 0, true); setNotice('New world generated. Undo restores your previous world.') }} />
           <details className="bird-guide"><summary>Birds & habitat</summary><p>Mature meadows provide food. Trees and intact roofs offer resting spots. Rested birds can cross into neighboring parcels to feed or perch. Plant a meadow across the street to give them a new daytime destination.</p><p>Build, plant, or remove a habitat to change their choices. Open Debug → Agent decisions, or click a bird in Explore or Select to inspect it.</p></details>
           <a href="#overview" aria-label="Back to home" title="Back to home" className="ecosystem-home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true"><path d="m3 10 9-7 9 7M5 9v11h5v-6h4v6h5V9" /></svg><span>Home</span></a>

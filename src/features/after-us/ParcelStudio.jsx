@@ -38,7 +38,7 @@ function rememberGuide() {
   try { localStorage.setItem(guideKey, 'seen') } catch { /* Keep the current session usable. */ }
 }
 
-export function ParcelStudio({ history, dispatch, center, settings, season, saveStatus, onClose, onAutomatic }) {
+export function ParcelStudio({ history, dispatch, center, settings, season, saveStatus, onClose, onWatchGarden }) {
   const world = history.present
   const [cx, cz] = center
   const key = districtKey(cx, cz)
@@ -273,7 +273,7 @@ export function ParcelStudio({ history, dispatch, center, settings, season, save
   return <main className="parcel-studio">
     <header className="parcel-header">
       <div className="parcel-identity"><a href="#overview" aria-label="After Us overview"><AfterUsBrand /></a><h1>{model.name}</h1></div>
-      <div className="parcel-location"><span>Parcel {cx}, {cz}</span><button className={guideComplete && !birdwatching ? 'guide-target' : undefined} aria-expanded={birdwatching} disabled={!watchingAvailable} onClick={() => birdwatching ? setBirdwatching(false) : openBirdwatching()}>Birdwatching</button><button onClick={onAutomatic} disabled={comparing || viewingPin}>Play automatically</button><button onClick={onClose}>Neighborhood ↗</button></div>
+      <div className="parcel-location"><span>Parcel {cx}, {cz}</span><button className={guideComplete && !birdwatching ? 'guide-target' : undefined} aria-expanded={birdwatching} disabled={!watchingAvailable} onClick={() => birdwatching ? setBirdwatching(false) : openBirdwatching()}>Birdwatching</button><button onClick={onWatchGarden} disabled={comparing || viewingPin}>Watch the garden wall</button><button onClick={onClose}>Neighborhood ↗</button></div>
     </header>
     <section className="parcel-stage" aria-label="Interactive parcel" onPointerLeave={() => { setHover(null); if (gesture.current) cancelOutline() }}>
       <AfterUsScene onSeedDrop={locked?undefined:visit=>dispatch({type:'seedDrop',visit})} deposits={displayed.birdSeeds} gardenVisit={visit} gardenTime={clock.running ? clock.time : visibleTiles[0].snapshot.year} parcelView tiles={visibleTiles} config={config} overlay="natural" focus={focus} dayClock={dayClock} editor={editor} />

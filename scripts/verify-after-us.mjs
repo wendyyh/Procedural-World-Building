@@ -8,13 +8,21 @@ import { decorationSupported, rubbleSurfaceY } from '../src/features/after-us/bu
 import { sampleDebrisFall } from '../src/features/after-us/decayMotion.js'
 import { advanceWorld, canalX, cellAt, createDistrict, DEFAULT_AGE, DEFAULT_WORLD, GRID, plantGrowth, railZ, requestedDistricts, terrainAt } from '../src/features/after-us/worldModel.js'
 import { createDayClock, DAY_CYCLE_SECONDS, formatTimeOfDay, readDayClock, sampleDayNight } from '../src/features/after-us/dayNight.js'
-import { createPreviewData, createPreviewSnapshot, insideSlice, interpolatePreview, PREVIEW_CYCLE_SECONDS, previewFrame, sliceBoundary } from '../src/features/after-us/previewModel.js'
+import { createPreviewData, createPreviewSnapshot, createPreviewStructure, insideSlice, interpolatePreview, PREVIEW_CYCLE_SECONDS, previewFrame, previewStructureYear, previewTreeSize, sliceBoundary } from '../src/features/after-us/previewModel.js'
 import { excavationPoint } from '../src/features/after-us/cutoutGeology.js'
 
 const cutout = createPreviewData(), animated = createPreviewSnapshot(cutout)
-const mainOpeningState = advanceWorld(cutout.model, DEFAULT_WORLD, DEFAULT_AGE)
-assert.deepEqual(cutout.architectureSnapshot.structures, mainOpeningState.structures, 'The landing cutout must show the main world’s current default architecture state')
-assert.ok(cutout.parts.surfaces.some((part) => part.kind === 'spall') && cutout.parts.debris.length > 0, 'The landing cutout must include current weathering and settled masonry')
+const [opening, middle, late] = [0, 40, 80].map(year => {
+  const stage = createPreviewStructure(cutout, previewStructureYear(year))
+  const ecosystem = cutout.snapshots.find(snapshot => snapshot.year === year)
+  assert.deepEqual(stage.structures, ecosystem.structures, 'Rendered structures must follow the ecology’s weathering rules')
+  assert.deepEqual(stage.environment, ecosystem.environment, 'Habitat openings must match the visible buildings')
+  return stage.parts
+})
+const roofCount = parts => parts.surfaces.filter(part => part.kind === 'roof').length
+assert.ok(roofCount(opening) > roofCount(middle) && roofCount(middle) > roofCount(late), 'The homepage roofs must lose sections across the loop')
+assert.ok(opening.debris.length === 0 && middle.debris.length > 0 && late.debris.length > middle.debris.length, 'Fallen masonry must accumulate around the buildings')
+assert.ok(middle.surfaces.some(part => part.kind === 'spall'), 'Wall damage must be visible midway through succession')
 assert.ok(cutout.model.buildings.some((building) => building.floors >= 5) && new Set(cutout.model.buildings.map((building) => building.variant)).size >= 3, 'The showcase must combine a taller landmark with varied lower buildings')
 const landmark = cutout.model.buildings.reduce((tallest, building) => building.height > tallest.height ? building : tallest)
 assert.ok(landmark.height / Math.min(landmark.width, landmark.depth) < 2.5 && cutout.model.buildings.length >= 6, 'The landmark must have a broad footprint within a complete neighborhood')
@@ -31,7 +39,7 @@ for (let i = 0; i < 96; i += 1) {
   assert.equal(excavationPoint(angle, 0, cutout.model.seed, cutout.model.ox, cutout.model.oz)[1], terrainAt(cutout.model.ox + x, cutout.model.oz + z, cutout.model.seed), 'The excavation rim must meet the selected district’s terrain without gaps')
 }
 assert.ok(Object.values(cutout.model.candidates).flat().every((p) => insideSlice(p.x, p.z)), 'The preview must keep plant roots within its cutout')
-assert.ok(cutout.parts.boxes.length > 150 && cutout.parts.tubes.length > 100, 'The preview must retain detailed architecture from the main world')
+assert.ok(opening.boxes.length > 150 && opening.tubes.length > 100, 'The preview must retain detailed architecture from the main world')
 interpolatePreview(cutout.snapshots, 0, animated)
 assert.deepEqual(animated.cover, cutout.snapshots[0].cover, 'The preview must begin with the initial ecosystem')
 assert.ok(animated.cover.every((value) => value === 0) && cutout.snapshots.at(-1).stats.coverage > 45 && cutout.snapshots.at(-1).stats.facades >= 95, 'The homepage must show a strong contrast between bare ruins and mature vegetation')
@@ -39,11 +47,18 @@ const initialFacade = animated.climbers[0].value, coverBuffer = animated.cover
 interpolatePreview(cutout.snapshots, 40, animated)
 assert.deepEqual(animated.cover, cutout.snapshots[2].cover, 'The animation must pass through simulated ecological states')
 interpolatePreview(cutout.snapshots, 80, animated)
-assert.equal(animated.structures, cutout.architectureSnapshot.structures, 'The growth loop must retain the support state of the architecture actually displayed')
-assert.equal(animated.environment, cutout.architectureSnapshot.environment, 'The cutout must retain the displayed ruin’s habitat openings')
 assert.ok(animated.climbers[0].value > initialFacade + 0.5 && animated.cover === coverBuffer, 'Preview growth must reclaim facades while reusing its buffers')
-assert.ok(previewFrame(0).year === 0 && previewFrame(PREVIEW_CYCLE_SECONDS * 0.75).year === 80, 'Autoplay must show both ruins and mature growth')
-assert.equal(previewFrame(PREVIEW_CYCLE_SECONDS * 0.9375).opacity, 0, 'Resetting vegetation must happen while the preview is faded out')
+for (const tree of cutout.model.candidates.trees) {
+  const sizeAt = year => previewTreeSize(tree, 1, year, cutout.config)
+  assert.equal(sizeAt(3), 0, 'The canopy must establish after the opening view')
+  assert.ok(sizeAt(20) < 0.9 && sizeAt(40) < sizeAt(60), 'Saplings must grow gradually into the second half of the loop')
+  assert.ok(sizeAt(80) > sizeAt(20) && sizeAt(80) <= 3.35, 'Mature crowns must remain at the scale of the neighborhood')
+}
+assert.equal(previewFrame(2).year, 0)
+assert.ok(previewFrame(10).year < 15 && previewFrame(28).year > 35 && previewFrame(28).year < 42, 'The overview must give early and middle succession time on screen')
+assert.equal(previewFrame(56).year, 80)
+assert.equal(previewFrame(64).year, 80)
+assert.deepEqual(previewFrame(66), { year: 0, opacity: 0 }, 'The scene must reset under the fade')
 assert.deepEqual(previewFrame(0), previewFrame(PREVIEW_CYCLE_SECONDS), 'The autoplay loop must join seamlessly')
 
 const noon = sampleDayNight(12), night = sampleDayNight(0), morning = sampleDayNight(8), evening = sampleDayNight(17)

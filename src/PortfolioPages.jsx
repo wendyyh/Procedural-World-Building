@@ -33,8 +33,10 @@ export function Overview() {
           <p className="overview-lead">Draw a room, plant beside its walls, and follow the birds that feed and rest there years later.</p>
           <div className="overview-actions">
             <a className="primary-link" href="#world">Build your world <span aria-hidden="true">↗</span></a>
-            <a className="text-link" href="#field-study">Study the old garden wall <span aria-hidden="true">↗</span></a>
-            <a className="text-link" href="#experiments">Explore the experiments <span aria-hidden="true">↗</span></a>
+            <div className="overview-secondary-links">
+              <a className="text-link" href="#field-study">Study the old garden wall <span aria-hidden="true">↗</span></a>
+              <a className="text-link" href="#experiments">Explore the experiments <span aria-hidden="true">↗</span></a>
+            </div>
           </div>
         </div>
         <div className="overview-visual">

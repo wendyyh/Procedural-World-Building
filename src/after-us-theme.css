@@ -49,7 +49,8 @@
 .overview-copy h1 { margin: 0; color: var(--au-leaf-ink); font: 300 clamp(68px, 10vw, 158px)/1 var(--au-script); letter-spacing: normal; }
 .overview-subtitle { margin: 20px 0 12px; color: #3b473c; font: 400 clamp(21px, 2.15vw, 33px)/1.18 var(--au-display); letter-spacing: -.025em; }
 .overview-lead { max-width: 32ch; color: #49534a; font-size: clamp(14px, 1.1vw, 17px); line-height: 1.65; }
-.overview-actions { gap: 18px; margin-top: 25px; }
+.overview-actions { flex-direction: column; align-items: flex-start; gap: 16px; margin-top: 25px; }
+.overview-secondary-links { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 22px; }
 .primary-link { padding: 12px 16px; min-height: 44px; border: 1px solid var(--au-leaf-edge); border-radius: 5px; color: var(--au-leaf-ink); background: var(--au-sprout); box-shadow: var(--au-key-shadow); font-size: 13px; }
 .primary-link:hover { background: var(--au-sprout-hover); }
 .overview-actions .text-link { color: #394c3d; text-decoration-color: #859080; font-size: 13px; }
@@ -124,6 +125,10 @@
 .builder-world .builder-panel.is-collapsed, .builder-world .builder-dock:not([open]), .builder-world .world-debug:not([open]) { border-radius: 4px; }
 .builder-world .builder-parcel-label { background: #f4f0e2ef; border-left: 4px solid var(--au-rust); }
 .builder-world .builder-parcel-label strong { font: 500 18px/1 var(--au-display); }
+.builder-parcel-label .neighborhood-demo { grid-column: 1 / -1; justify-self: start; display: inline-flex; align-items: center; min-height: 26px; color: var(--au-leaf-ink); font: 500 12px/1.4 Manrope, system-ui, sans-serif; text-decoration: underline; text-decoration-color: #99a393; text-underline-offset: 3px; pointer-events: auto; }
+.neighborhood-demo:hover { text-decoration-color: currentColor; }
+.neighborhood-demo:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+.builder-world .world-debug:not(.with-agents) { top: 130px; }
 .builder-world .builder-hotbar button { min-height: 65px; }
 .builder-world .after-scene-toolbar button, .builder-primary, .after-play { background: var(--au-sprout); border-color: var(--au-leaf-edge); border-radius: 4px; color: var(--au-leaf-ink); }
 .builder-world .after-scene-toolbar button:hover, .builder-primary:hover, .after-play:hover { background: var(--au-sprout-hover); }
