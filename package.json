@@ -14,6 +14,10 @@
     "verify:presets": "node scripts/verify-presets.mjs",
     "verify:branching": "node scripts/verify-branching.mjs",
     "verify:after-us": "node scripts/verify-after-us.mjs",
+    "verify:birds": "node scripts/verify-birds.mjs",
+    "verify:comparison": "node scripts/verify-comparison.mjs",
+    "verify:debug": "node scripts/verify-debug.mjs",
+    "verify:building-viewer": "node scripts/verify-building-viewer.mjs",
     "verify:builder": "node scripts/verify-builder.mjs"
   },
   "dependencies": {

@@ -22,6 +22,12 @@ export function roofVariants(b, state, detailed) {
       const x = (a + c) / 2
       tubes.push({ from: [x, b.base + b.height, tile.z], to: point(x, tile.z), radius: 0.035, color: '#827765', building: b.id, support: 'roof' })
       if (detailed) for (const z of [back + 0.03, tile.z, front - 0.03]) tubes.push({ from: point(a, z).map((v, j) => j === 1 ? v + 0.018 : v), to: point(c, z).map((v, j) => j === 1 ? v + 0.018 : v), radius: 0.014, color: '#b5b2a0', kind: 'roofSeam', building: b.id, support: 'roof' })
+      // Close the elevated side edges of mono-pitch and butterfly roofs.
+      if (b.roofForm === 'shed' || b.roofForm === 'butterfly') {
+        for (const x of [a, c]) if (Math.abs(x - b.x) >= b.width / 2 - .001) {
+          surfaces.push({ vertices: quad([x, b.base + b.height, back], point(x, back), point(x, front), [x, b.base + b.height, front]), color: weatherColor(b.wallColor, damage * .3), kind: 'gable', building: b.id, tile: tile.index, support: 'roof' })
+        }
+      }
       // Close exposed gable ends with faded timber panels.
       for (const z of [back, front]) if (Math.abs(z - b.z) >= b.depth / 2 - 0.001) surfaces.push({ vertices: quad([a, b.base + b.height, z], point(a, z), point(c, z), [c, b.base + b.height, z]), color: weatherColor(b.wallColor, damage * 0.3), kind: 'gable', building: b.id, tile: tile.index, support: 'roof' })
     }

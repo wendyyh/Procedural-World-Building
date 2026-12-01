@@ -1,3 +1,4 @@
+import { constrainCamera } from '../../lib/worldBounds.js'
 import { useEffect, useRef } from 'react'
 import { useFrame, useThree } from '@react-three/fiber'
 import * as THREE from 'three'
@@ -91,6 +92,7 @@ export function WorldNavigator({ enabled, size, controlsRef, onChunkChange }) {
       }
     }
 
+    constrainCamera(camera,controls.target,size)
     const nextChunk = {
       x: Math.floor((controls.target.x + size * 0.5) / size),
       z: Math.floor((controls.target.z + size * 0.5) / size),

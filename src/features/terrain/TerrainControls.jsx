@@ -69,12 +69,12 @@ export function TerrainControls({
             }}
           >
             <option value="bounded">Bounded study</option>
-            <option value="streaming">Streaming tiles</option>
+            <option value="streaming">5 × 5 tiled field</option>
           </select>
         </label>
         <p className="control-note">
           {config.worldMode === 'streaming'
-            ? 'Nine cached tiles follow the camera. Move with WASD or pan the view.'
+            ? 'Explore 25 tiles, with up to nine loaded around the camera. Move with WASD or pan the view.'
             : 'A single terrain tile keeps the complete island falloff visible.'}
         </p>
       </section>

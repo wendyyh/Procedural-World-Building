@@ -30,6 +30,6 @@ export function DayNightControls({ clock }) {
     <label className="after-range after-day-range"><span className="after-range-heading"><span>Time of Day</span><strong>{formatted}</strong></span><input type="range" aria-label="Time of Day" aria-valuetext={`${formatted} — ${phase}`} min={0} max={24} step={1 / 60} value={hour} onChange={(event) => scrub(Number(event.target.value))} /></label>
     <div className="after-day-ticks" aria-hidden="true"><span>00:00</span><span>06:00</span><span>12:00</span><span>18:00</span><span>24:00</span></div>
     <button type="button" className={`after-auto-cycle${autoCycle ? ' active' : ''}`} aria-pressed={autoCycle} onClick={toggle}><span aria-hidden="true">{autoCycle ? 'Ⅱ' : '↻'}</span> Auto Cycle <small>{autoCycle ? 'On' : 'Off'}</small></button>
-    <p className="after-overlay-note">Lighting only; independent of Elapsed Years. Auto Cycle: 1 day in {DAY_CYCLE_SECONDS / 60} minutes.</p>
+    <p className="after-overlay-note">Day/night is independent of Elapsed Years. Auto Cycle: 1 day in {DAY_CYCLE_SECONDS / 60} minutes.</p>
   </section>
 }

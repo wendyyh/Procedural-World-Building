@@ -14,6 +14,7 @@ export function ArchitectureSurfaces({ parts, overlay, config, shadows = true, t
     const vertices = [], colors = []
     for (const part of parts) {
       const color = new Color(surfaceColor(part, overlay, config.sunlight))
+      if (overlay === 'natural' && config.season === 'winter' && !transparent && ['roof', 'floor'].includes(part.kind)) color.lerp(new Color('#e7eeee'), .94)
       vertices.push(...part.vertices)
       for (let i = 0; i < part.vertices.length / 3; i += 1) {
         const fleck = 0.97 + ((i * 7 + (part.building || 0) * 3) % 9) * 0.007
@@ -24,7 +25,7 @@ export function ArchitectureSurfaces({ parts, overlay, config, shadows = true, t
     result.setAttribute('position', new BufferAttribute(new Float32Array(vertices), 3))
     result.setAttribute('color', new BufferAttribute(new Float32Array(colors), 3)); result.computeVertexNormals()
     return result
-  }, [parts, overlay, config.sunlight])
+  }, [parts, overlay, config.sunlight, config.season, transparent])
   useEffect(() => () => geometry.dispose(), [geometry])
   return <mesh geometry={geometry} castShadow={shadows && !transparent} receiveShadow={!transparent}><meshStandardMaterial vertexColors side={DoubleSide} roughness={transparent ? 0.5 : 1} transparent={transparent} opacity={transparent ? 0.24 : 1} depthWrite={!transparent} /></mesh>
 }

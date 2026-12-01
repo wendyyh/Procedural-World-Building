@@ -1,3 +1,4 @@
+import { landformOf } from './neighborhoodTerrain.js'
 import { clamp, randomFactory, seedNumber } from './worldMath.js'
 
 export const BUILDING_DEFAULTS = Object.freeze({ buildingDensity: 1, buildingLayout: 'courtyard', buildingHeight: 1, buildingMaterial: 'mixed', weatheringRate: 1 })
@@ -9,8 +10,13 @@ export const MATERIALS = Object.freeze({
 export function buildingSignature(config) {
   const signature = [config.seed, ...['buildingDensity', 'buildingLayout', 'buildingHeight', 'buildingMaterial'].map((key) => config[key] ?? BUILDING_DEFAULTS[key])]
   if (config.buildingLots) signature.push(config.buildingLots)
-  if (config.playerBuilt) signature.push('player-built-v1', config.districtEdits)
+  if (config.playerBuilt) signature.push('player-built-v1', Boolean(config.wallGarden), landformOf(config.landform), config.districtEdits)
   return JSON.stringify(signature)
+}
+
+export function foundationHeight(ground, x, z, width, depth) {
+  const corners = [-1, 1].flatMap(sx => [-1, 1].map(sz => ground(x + sx * width / 2, z + sz * depth / 2)))
+  return Math.max(...corners, ground(x, z), .35) + .04
 }
 
 // Priority lots preserve existing footprints as density increases. Remaining lots use
@@ -39,10 +45,12 @@ export function generateBuildings(context, options = {}) {
     if (!lot && config.buildingLayout === 'streets') { x = Math.round(x / 4.8) * 4.8; z = z < 2 ? -5.9 : 8 }
     if (!lot && config.buildingLayout === 'clustered') { x = -2.5 + (random() - 0.5) * 11; z = (random() - 0.5) * 15.5 }
     const gap = authored || config.buildingLayout === 'clustered' ? 0.55 : 0.9
+    if (!authored) {
     if (Math.abs(x) + width / 2 > 9.15 || Math.abs(z) + depth / 2 > 9.55) continue
     if ([-depth / 2, 0, depth / 2].some((dz) => Math.abs(x - canal(z + dz)) < width / 2 + 1.5)) continue
     if ([-width / 2, 0, width / 2].some((dx) => Math.abs(z - rail(x + dx)) < depth / 2 + 1.35)) continue
     if (buildings.some((b) => Math.abs(x - b.x) < (width + b.width) / 2 + gap && Math.abs(z - b.z) < (depth + b.depth) / 2 + gap)) continue
+    }
     const id = buildings.length
     const type = parcel?.type ?? (id === 0 ? kind === 'glassworks' ? 'greenhouse' : kind === 'ruins' ? 'ruin' : kind === 'railworks' ? 'utility' : 'apartment'
       : id === 2 ? hero ? 'greenhouse' : kind === 'housing' ? 'apartment' : 'ruin' : id % 3 === 0 ? 'apartment' : 'utility')
@@ -56,8 +64,8 @@ export function generateBuildings(context, options = {}) {
     const floors = type === 'apartment' ? Math.max(1, Math.round(parcel?.floors ?? baseFloors * config.buildingHeight)) : 1
     const height = type === 'apartment' ? floors * 1.95 : parcel?.height ?? (type === 'greenhouse' ? 3 : type === 'ruin' ? 2.8 : 2.7) * config.buildingHeight
     const material = type === 'greenhouse' ? 'steel' : parcel?.material ?? (config.buildingMaterial === 'mixed' ? (id % 2 ? 'concrete' : 'brick') : config.buildingMaterial)
-    const base = Math.max(...[-1, 1].flatMap((sx) => [-1, 1].map((sz) => ground(x + sx * width / 2, z + sz * depth / 2))), ground(x, z), 0.35) + 0.04
-    const b = { id, ...(authored ? { authoredId: parcel.id, createdAt: parcel.createdAt } : {}), type, variant, roofForm, roofRise: Math.min(width * 0.25, 1.45) * config.buildingHeight, x, z, width, depth, height, floors, base, material, weather: random(), seed: buildingSeed,
+    const base = foundationHeight(ground, x, z, width, depth)
+    const b = { id, ...(authored ? { authoredId: parcel.id, createdAt: parcel.createdAt, initialAge: parcel.id.startsWith('starter/') ? 12 + buildingSeed % 13 : 0 } : {}), type, variant, roofForm, roofRise: Math.min(width * 0.25, 1.45) * config.buildingHeight, x, z, width, depth, height, floors, base, material, weather: random(), seed: buildingSeed,
       wallColor: (material === 'brick' ? ['#c3a18b', '#bba98f', '#c0a69a', '#b4ac96'] : ['#b6b7a7', '#aeb6ad', '#bdbcae'])[buildingSeed % (material === 'brick' ? 4 : 3)] }
     b.panels = wallPanels(b); b.roofTiles = roofTiles(b); b.fractures = fractureFields(b)
     buildings.push(b)
@@ -71,6 +79,8 @@ export function roofSurfaceAt(b, x, z) {
     const nx = (x - b.x) / (b.width / 2), nz = b.variant === 'conservatory' ? (z - b.z) / (b.depth / 2) : 0
     return b.base + 0.4 + Math.sqrt(Math.max(0, 1 - nx * nx - nz * nz)) * b.height
   }
+  if (b.roofForm === 'shed') return b.base + b.height + .12 + u * b.roofRise
+  if (b.roofForm === 'butterfly') return b.base + b.height + .12 + Math.abs(2 * u - 1) * b.roofRise
   if (b.roofForm === 'gable') return b.base + b.height + 0.12 + (1 - Math.abs(u * 2 - 1)) * b.roofRise
   if (b.roofForm === 'sawtooth') {
     const bays = Math.max(2, Math.round(b.width / 2)), t = Math.min(0.99999, u) * bays % 1
@@ -158,8 +168,8 @@ export function pruneSlabIslands(b, loss) {
   return connected
 }
 
-export function buildingDamage(b, model, config, year) {
-  year = Math.max(0, year - (b.createdAt ?? 0))
+export function buildingDamage(b, model, config, year, trace) {
+  year = Math.max(0, year - (b.createdAt ?? 0) + (b.initialAge ?? 0))
   const cell = clamp(Math.round(b.z + 12), 0, 24) * 25 + clamp(Math.round(b.x + 12), 0, 24)
   const damp = clamp(model.moisture[cell] * 0.55 + config.humidity * 0.65)
   const flood = Math.max(0, config.waterLevel - 0.55) * model.moisture[cell]
@@ -167,7 +177,9 @@ export function buildingDamage(b, model, config, year) {
   const seeds = clamp(config.density / 1.5), roots = (1 - Math.exp(-Math.max(0, year - 8) * config.growthRate * 0.035)) * seeds * config.soilQuality * damp * rootWeight
   const exposure = 0.26 + damp * 0.72 + config.sunlight * 0.12 + flood * 0.45 + roots * 0.25
   // Cumulative exposure is monotonic; reinforced concrete retains its frame longer.
-  return clamp(1 - Math.exp(-Math.max(0, year) * 0.016 * (config.weatheringRate ?? 1) * exposure / MATERIALS[b.material].resistance), 0, 0.94)
+  const rate = config.weatheringRate ?? 1, resistance = MATERIALS[b.material].resistance
+  if (trace) Object.assign(trace, { age: year, damp, exposure, rate, resistance })
+  return clamp(1 - Math.exp(-year * 0.016 * rate * exposure / resistance), 0, 0.94)
 }
 export function buildingState(b, model, config, year) {
   const damage = buildingDamage(b, model, config, year), wallLoss = new Float32Array(b.panels.length)
@@ -175,7 +187,12 @@ export function buildingState(b, model, config, year) {
   const wallProfiles = b.fractures.map((field) => {
     const t = clamp((damage - field.trigger) / 0.45), collapse = t * t * (3 - 2 * t)
     const original = b.type === 'ruin' ? field.side < 2 ? 0 : field.side === 2 ? 0.45 : 0.76 : 1
-    return new Float32Array(field.points.map((p) => Math.max(0, original * b.height * (1 - collapse * (0.12 + p.weakness * 0.84)) - collapse * p.tooth * 0.36)))
+    // Small chips develop at the same weak points that later lose whole wall sections.
+    const chippedEdge = Math.min(b.height * .16, .52) * (1 - Math.exp(-damage * 10))
+    return new Float32Array(field.points.map(p => {
+      const chip = chippedEdge * p.weakness ** 2 * (.5 + p.tooth * .5)
+      return Math.max(0, original * b.height * (1 - collapse * (.12 + p.weakness * .84)) - chip - collapse * p.tooth * .36)
+    }))
   })
   let fallen = 0
   for (const p of b.panels) {
@@ -208,10 +225,25 @@ export function structureSupport(plant, snapshot) {
   if (plant.roofIndex !== undefined) return loss > 0.55 ? 0 : 1
   if (plant.wallIndex !== undefined && state?.bounds && Number.isFinite(plant.y)) {
     const b = state.bounds
-    const side = Math.abs(Math.abs(plant.x - b.x) - b.width / 2) < Math.abs(Math.abs(plant.z - b.z) - b.depth / 2) ? plant.x > b.x ? 1 : 3 : plant.z > b.z ? 0 : 2
+    const side = plant.wallSide ?? (Math.abs(Math.abs(plant.x - b.x) - b.width / 2) < Math.abs(Math.abs(plant.z - b.z) - b.depth / 2) ? plant.x > b.x ? 1 : 3 : plant.z > b.z ? 0 : 2)
     return plant.y <= b.base + facadeHeight(b, state, plant.x, plant.z, side) + (plant.progress === undefined ? 0.2 : 0.07) ? 1 : 0
   }
   // Panels are only ecological lookup cells; visible wall boundaries are continuous.
   return loss >= 0.95 ? 0 : 1
 }
 export const structureStage = (damage) => damage < 0.12 ? 'Surface wear' : damage < 0.3 ? 'Cracks & exposed masonry' : damage < 0.52 ? 'Wall fragments falling' : 'Partial structural loss'
+
+export function wallCondition(b, state) {
+  if (!state?.wallProfiles) return ''
+  let originalArea = 0, remainingArea = 0
+  for (const [side, profile] of state.wallProfiles.entries()) {
+    const span = side % 2 ? b.depth : b.width
+    const original = b.type === 'ruin' ? [0, 0, .45, .76][side] : 1
+    originalArea += span * b.height * original
+    for (let i = 1; i < profile.length; i++) remainingArea += (profile[i - 1] + profile[i]) * .5 * span / (profile.length - 1)
+  }
+  const lost = Math.round(100 * clamp(1 - remainingArea / originalArea))
+  if (state.damage < .015) return b.type === 'ruin' ? 'Salvaged walls' : 'Fresh walls'
+  const surface = b.material === 'brick' ? 'Brick showing through plaster' : 'Weathered surface'
+  return lost > 0 ? `${surface} · ${lost}% wall area lost` : surface
+}

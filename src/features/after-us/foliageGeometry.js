@@ -29,6 +29,13 @@ class PlantMesh {
       this.indices.push(a, b, a + 1, a + 1, b, b + 1)
     }
   }
+  ivyLeaf(origin, size, side, shade = 1) {
+    // A lobed leaf lies in the facade's local XY plane, facing away from it.
+    const outline = [[0,-.65],[-.75,-.25],[-.42,.1],[-.65,.65],[-.18,.48],[0,1],[.25,.45],[.7,.6],[.46,.05],[.75,-.28]]
+    const center = this.vertex([origin[0], origin[1], origin[2] + .025], shade)
+    const rim = outline.map(([x,y]) => this.vertex([origin[0] + x * size * side, origin[1] + y * size, origin[2]], shade * .93))
+    for (let i = 0; i < rim.length; i++) this.indices.push(center, rim[i], rim[(i + 1) % rim.length])
+  }
   branch(a, b, radius, shade = 0.8, sides = 5) {
     const direction = new Vector3(...b).sub(new Vector3(...a)).normalize()
     const right = new Vector3().crossVectors(direction, Math.abs(direction.y) > 0.95 ? new Vector3(1, 0, 0) : new Vector3(0, 1, 0)).normalize()
@@ -54,8 +61,8 @@ class PlantMesh {
 }
 
 export const FOLIAGE_COLORS = {
-  clover: ['#779364', '#9aab7a'], fern: ['#6e9060', '#91a46c'], grass: ['#929d75', '#b1af83'],
-  reed: ['#7f9876', '#a1ac82'], shrub: ['#65846a', '#8ba180'], ivy: ['#688b65', '#94ad7d'],
+  clover: ['#779364', '#9aab7a'], fern: ['#3e7956', '#6a9f68'], grass: ['#929d75', '#b1af83'],
+  reed: ['#7f9876', '#a1ac82'], shrub: ['#65846a', '#8ba180'], ivy: ['#3e684d', '#72905c'],
   sedum: ['#9aa87f', '#b5b68a'], broadleaf: ['#7a9665', '#a0ad79'], birch: ['#8fa780', '#afb68a'], willow: ['#7e9b75', '#a3b486'],
 }
 export function foliageColor(species, variation, humidity) {
@@ -66,13 +73,13 @@ export function foliageColor(species, variation, humidity) {
 export function createPlantGeometry(species, detailed = true) {
   const mesh = new PlantMesh(), random = randomFactory(67133 + species.length * 9127)
   if (species === 'fern') {
-    for (let frond = 0; frond < (detailed ? 5 : 3); frond += 1) {
-      const angle = frond * 2.399, length = 0.55 + random() * 0.35, point = (t) => [Math.cos(angle) * length * t, 0.035 + Math.sin(t * 2.3) * length * 0.65, Math.sin(angle) * length * t]
+    for (let frond = 0; frond < (detailed ? 8 : 5); frond += 1) {
+      const angle = frond * 2.399, length = 0.9 + random() * 0.35, point = (t) => [Math.cos(angle) * length * t, 0.035 + Math.sin(t * 2.7) * length * 0.62, Math.sin(angle) * length * t]
       let previous = point(0)
       for (let step = 1; step <= 7; step += 1) {
-        const t = step / 8, p = point(t), spread = Math.sin(Math.PI * t) * 0.21
+        const t = step / 8, p = point(t), spread = Math.sin(Math.PI * t) * 0.32
         mesh.branch(previous, p, 0.009, 0.74); previous = p
-        for (const side of [-1, 1]) mesh.leaf(p, [Math.cos(angle) * 0.22 - Math.sin(angle) * side, 0.12 - t * 0.35, Math.sin(angle) * 0.22 + Math.cos(angle) * side], spread, spread * 0.2, 0.86 + t * 0.14, 0.12, 3)
+        for (const side of [-1, 1]) mesh.leaf(p, [Math.cos(angle) * 0.22 - Math.sin(angle) * side, 0.12 - t * 0.35, Math.sin(angle) * 0.22 + Math.cos(angle) * side], spread, spread * 0.25, 0.86 + t * 0.14, 0.12, 3)
       }
     }
   } else if (species === 'grass' || species === 'reed') {
@@ -85,11 +92,13 @@ export function createPlantGeometry(species, detailed = true) {
       }
     }
   } else if (species === 'ivy') {
-    // A short cascade of rounded leaves follows each host stem, rather than
+    // A short cascade of lobed leaves follows each host stem, rather than
     // rotating a ground weed onto the facade.
     for (let i = 0; i < (detailed ? 8 : 5); i += 1) {
       const t = i / 7, side = i % 2 ? 1 : -1, p = [Math.sin(t * 5) * 0.07, 0.25 - t * 0.58, 0.025]
-      mesh.leaf(p, [side * 0.75, -0.4, 0.32], 0.16 + random() * 0.055, 0.095, 0.87 + random() * 0.13, 0.16)
+      const leafBase = [p[0] + side * .13, p[1], p[2] + .035]
+      mesh.branch(p, leafBase, .006, .7)
+      mesh.ivyLeaf(leafBase, .19 + random() * .05, side, .87 + random() * .13)
       if (i) mesh.branch([Math.sin((t - 1 / 7) * 5) * 0.07, 0.25 - (t - 1 / 7) * 0.58, 0.025], p, 0.008, 0.7)
     }
   } else if (species === 'shrub') {
@@ -122,6 +131,10 @@ export function createTreeGeometry(species, detailed = true) {
   const lean = slender ? 0.08 : -0.04
   wood.branch([0, 0, 0], [lean, 0.75, 0], slender ? 0.035 : 0.06, 1, 7)
   wood.branch([lean, 0.75, 0], [lean * 1.7, 1.32, 0.015], 0.026, 0.94)
+  if (slender) for (let i = 1; i <= 6; i++) {
+    const y = i * .11, x = lean * y / .75
+    wood.branch([x - .027, y, .026], [x + .017, y + .008, .029], .006, .3)
+  }
   for (let i = 0; i < count; i += 1) {
     const angle = i * 2.399, radius = (slender ? 0.28 : 0.45) * (0.75 + random() * 0.4)
     const center = [Math.cos(angle) * radius + lean, 0.98 + i / count * 0.38, Math.sin(angle) * radius]

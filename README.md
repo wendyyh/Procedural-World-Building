@@ -1,5 +1,8 @@
 # Procedural World Building — After Us
 
+[After Us final review — recording sequence, procedural rules and credits](docs/after-us-final-review.md)
+
+
 **Nature reclaims the world.**
 
 *A world shaped by what we leave behind.*
@@ -64,15 +67,33 @@ Routes are URL fragments appended to the running application's address.
 
 **Build → plant → let it grow → explore.** Open `#world` for the first playable builder.
 
-- **Build:** choose a living room, workshop, glasshouse, or garden ruin, then click inside the parcel. A translucent footprint previews placement; **R** or **Rotate footprint** swaps its orientation. Streets, canals, neighboring buildings, railway corridors, and planted roots stay clear.
+- **Parcel placement** checks the whole footprint against protected land, streets, canals, railway corridors, buildings and planted roots. Sow on dry open ground or anchor ivy to a standing wall.
+- **Neighborhood free placement** allows overlapping buildings and planting on existing surfaces. Building footprints still keep protected hills and shorelines open. Ivy can trail on the ground or attach to a standing wall.
 - **Select:** click a structure to add or remove storeys (living rooms support one to four), choose its roof and material, move it, or remove it. The procedural grammar supplies windows, supports, roof shapes, and details around these choices.
 - **Plant:** choose meadow, fern, ivy, or birch. Click open ground for ground plants, or click a building to attach ivy. Small root markers let you select and remove a planting. All vegetation in the playable world originates from placed seeds.
 - **Let it grow:** advance five years or play growth. Each seed grows from its planting date; each structure weathers from its placement date. Ferns respond to moisture and shade. Ivy follows the host structure and moves with it.
+- **Watch birds:** mature meadows attract garden birds when nearby trees or supported roofs provide resting spots. The current parcel and its eight neighbors share one habitat. During daylight, birds with at least 60% energy can cross to a neighboring meadow or perch after feeding or resting. At night they seek a nearby roost. Moving or removing a destination changes their plans. Click a bird in Explore/Select or enable **Debug → Agent decisions** to inspect its behavior. Up to twelve birds animate near the current view; their positions restart on reload while your saved habitat remains.
 - **Explore:** drag to pan across neighboring parcels, or use the direction buttons. Right-drag orbits; scrolling zooms. Every parcel has a stable coordinate-derived seed, with continuous terrain and infrastructure.
 - **Undo/redo:** use the toolbar or Cmd/Ctrl+Z and Cmd/Ctrl+Shift+Z. Removing a structure removes its attached ivy as one reversible action. Undo history lasts for the current session.
 - **Save:** the world, placements, seeds, and elapsed time save automatically in this browser on this device. Returning to a parcel or reloading restores the garden. A storage failure is shown in the save indicator. Cloud saves are not implemented for this study.
 
-The **Light & habitat** disclosure contains the independent day/night controls and habitat overlays. Growth and aging are simplified visual rules, not validated ecological forecasts.
+The **Time & evolution** disclosure contains the independent day/night controls. Growth and aging are simplified visual rules, not validated ecological forecasts.
+
+Open **Debug** at the right of the world to reveal three independent views. All start off and can be combined; they do not change saved world settings or geometry.
+
+- **Habitat fields:** select light, moisture or soil to map the actual `habitat()` values over the ground, with a 0–1 legend and the current parcel’s minimum, mean and maximum. Vegetation is temporarily hidden and the ground uses unlit color so day/night shadows do not distort the field. Buildings remain visible. This shows the ecological model’s light field, not rendered light intensity.
+- **Generated structure:** nearby parcel boundaries and building footprints appear; generated components are colored by foundation, floors/frame, facade and roof. The current parcel has a solid gold boundary. The building viewer exposes the residential grammar’s stages and variations.
+- **Agent decisions:** opens bird cards and the decision inspector. Debug moves to the left so its switches remain accessible. Closing the observer, pressing Escape, or switching this off clears the route and camera follow, resumes paused birds and restores world controls; the birds themselves continue to exist.
+
+Choose **Debug → Habitat fields → Compare environments** to capture the current parcel for a controlled, side-by-side experiment. A keeps the current environment; change one input in B (humidity, sunlight, soil health, or water level). Both views share the seed, buildings and their condition, plantings, year, lighting time, and camera. Compare ground cover, facade growth, and estimated bird habitat capacity, or choose **Match A** to verify identical results. Shared camera and habitat overlay controls help inspect differences. Some metrics do not respond to every parameter. Comparison changes are temporary; **Back to world** restores your editing view. Reopen the comparison to capture later edits or another year.
+
+Choose **Debug → Generated structure → Building viewer** or open `#architecture` to compare six residential buildings at a common camera angle and scale. Parameter presets share one seed and vary footprint width, storey count, roof form, or material. Select a card to edit its width, depth, floors, roof and material, and see four cumulative stages together: **footprint → floors → facade bays → roof**. The highlighted additions are parts from the actual world generator; the final stage reconstructs the whole isolated building. Floor spacing is 1.95 units; front window bays repeat according to width and side bays repeat three times per floor. These are window panels on solid wall meshes. Flat roofs use the top structural slab plus parapets and roof furniture; pitched and sawtooth roofs add their own profiles.
+
+In **Seed comparison**, all six results share geometry parameters, and edits apply to all six. Seeds affect finish colors and window boarding, not the chosen dimensions or roof form. **Generate six** applies the base seed and resets the presets. Select a residential building in the world first to use **Inspect selected building** with its footprint and parameters, normalized to flat ground without aging. When the viewer opens from a selected residence, Apply writes the selected shape and material back to that building. Standalone comparisons are temporary.
+
+For an agent decision demo, **Debug → Agent decisions** opens a card list without automatically selecting a bird. Each bird keeps its number during the visit; its portrait color matches its body. Cards show activity, destination type, and energy. Select a card (or click a bird in Explore/Select) to smoothly bring that exact bird into view and follow it. Building controls tuck away, and the camera keeps the bird clear of the observation sidebar. Drag the canvas, press an arrow key, or choose **Stop following** to take over; **Follow this bird** resumes tracking. The habitat window stays fixed while the panel is open, so camera movement does not change the birds' choices.
+
+The inspector shows the departure and destination parcels for each crossing and explains why the bird chose its target. On exploratory trips it favors a neighbor other than the parcel it just left. The nearest free suitable spot breaks ties, followed by spot ID. The last four decisions appear below. The amber dot identifies the bird and a ring marks its target. Dashed lines show the actual remaining route: open-air arcs use deterministic individual bends, while routes blocked by buildings rise to the clearance needed along that corridor before a curved crossing and landing. Unrelated tall buildings do not raise every flight. **Pause birds to inspect** holds the simulation while you read or choose another card. At the current editable year, **Remove target planting/building** removes that source from the saved world and resumes the birds; building removal also removes attached ivy. Watch the same bird reselect or depart, then use **Undo last edit** to restore the source before leaving or reloading. Closing the panel restores the world tools and resumes paused birds.
 
 This first study uses small building assemblies with editable storeys and roofs. Individual wall construction, a resource economy, progression unlocks, and sharing remain future work. The overview remains a curated example of the same visual system; the playable world starts empty. See [the builder implementation notes](docs/planning/user-build-approach.md).
 
@@ -96,7 +117,7 @@ The [visual system and streaming notes](docs/planning/after-us-visual-system.md)
 | Coherent spatial fields | Continuous terrain and habitat patches that organize vegetation by local conditions |
 | Constraint-based placement | Building clearance around infrastructure and neighboring footprints; plant spacing and rooting restrictions |
 | Shape grammars | Building footprints expand into floors, facade bays, roof structures, and architectural details |
-| Local neighborhood rules | Ground cover evolves through growth, carrying capacity, and nearby seed dispersal; roads and sealed surfaces limit spread |
+| Local neighborhood rules | Player plantings use seeded candidate scatter, age and radial spread. The non-player simulation also updates a four-neighbor cover field |
 | Coupled systems | Building shade affects plants; weathering creates openings; exposed surfaces and structural support affect growth |
 | Instancing and levels of detail | Shared plant and architectural geometry render many repeated elements with less work |
 
@@ -147,6 +168,10 @@ npm run verify:presets
 npm run verify:branching
 npm run verify:after-us
 npm run verify:builder
+npm run verify:birds
+npm run verify:comparison
+npm run verify:building-viewer
+npm run verify:debug
 ```
 
 The After Us check covers district continuity, ecological responses, building placement and aging, structural support, botanical geometry, the continuous day/night cycle, streaming/cache behavior, and the overview's neighborhood proportions and growth loop. Visual review in the browser complements these checks for composition, animation, lighting, and responsive layout.

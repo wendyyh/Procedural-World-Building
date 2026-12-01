@@ -45,45 +45,61 @@ function horizontalSlab(x, y, z, w, d, loss, seed, color, kind, building) {
   }
   return { vertices, color, kind, building, support: 'frame' }
 }
-function plasterPatch(b, side, u, y, w, h, progress, color, random, profile) {
+function plasterPatch(b, side, u, y, w, h, progress, color, random, profile, offset = .018) {
   const points = [], vertices = []
   for (let i = 0; i < 7; i += 1) {
     const a = i / 7 * Math.PI * 2, radius = 0.7 + random() * 0.3
     const pu = clamp(u + Math.cos(a) * w * radius * progress, 0.015, 0.985)
     const py = Math.max(0.08, Math.min(y + Math.sin(a) * h * radius * progress, profileHeight(profile, pu) - 0.045))
-    points.push(facadePoint(b, side, pu, py, 0.011))
+    points.push(facadePoint(b, side, pu, py, offset))
   }
   face(vertices, points, NORMALS[side])
   return { vertices, color, kind: 'spall', building: b.id, support: 'wall' }
 }
 
-function addWallDetails(b, side, profile, damage, material, boxes, tubes, surfaces) {
-  const random = randomFactory(b.seed ^ (side * 7121 + 341)), span = side % 2 === 0 ? b.width : b.depth
+function addWallDetails(b, side, profile, damage, material, boxes, tubes, surfaces, detailed) {
+  if (damage <= .008) return
+  const seed = b.seed ^ (side * 7121 + 341), random = randomFactory(seed), span = side % 2 === 0 ? b.width : b.depth
   const tube = (from, to, radius, color, kind) => tubes.push({ from, to, radius, color, kind, building: b.id, support: 'wall' })
-  for (let i = 0; i < Math.ceil(span * 1.7); i += 1) {
-    const u = 0.04 + random() * 0.92, y = 0.24 + random() * (b.height - 0.4), threshold = 0.08 + random() * 0.2
-    const progress = clamp((damage - threshold) / 0.38), w = (0.16 + random() * 0.38) / span, h = 0.16 + random() * 0.42
+  // Keep a few large scars at neighborhood scale. Each patch owns its random
+  // stream so crossing a threshold never relocates another patch or crack.
+  const majorCount = Math.max(1, Math.round(span / 2.5))
+  const count = detailed ? majorCount + Math.ceil(span) : majorCount
+  for (let i = 0; i < count; i += 1) {
+    const patchSeed = seed ^ (i + 1) * 3797, sample = randomFactory(patchSeed)
+    const major = i < majorCount
+    const u = major ? (i + .3 + sample() * .4) / majorCount : .08 + sample() * .84
+    const y = major ? (.16 + sample() * .28) * b.height : .24 + sample() * (b.height - .4)
+    const threshold = major ? .008 + sample() * .008 : .055 + sample() * .18
+    const progress = Math.sqrt(clamp((damage - threshold) / (major ? .13 : .33)))
+    const w = (major ? .78 + sample() * .55 : .28 + sample() * .4) / span
+    const h = major ? .44 + sample() * .36 : .19 + sample() * .4
     if (progress > 0.03 && y + 0.08 < profileHeight(profile, u)) {
-      surfaces.push(plasterPatch(b, side, u, y, w, h, progress, material.exposed, random, profile))
-      // Small mortar joints remain on exposed brick, even in late decay.
-      for (let course = -1; b.material === 'brick' && course <= 1; course += 1) {
-        const py = y + course * 0.14, half = w * progress * 0.65
-        if (py > 0.06 && py < Math.min(profileHeight(profile, u - half), profileHeight(profile, u + half)) - 0.05) tube(facadePoint(b, side, u - half, py, 0.018), facadePoint(b, side, u + half, py, 0.018), 0.008, '#cab69a', 'mortar')
+      const shape = randomFactory(patchSeed)
+      surfaces.push(plasterPatch(b, side, u, y, w, h, progress, weatherColor(material.wall, .45, '#e1d2aa'), shape, profile, .012))
+      surfaces.push(plasterPatch(b, side, u, y, w * .88, h * .84, progress, weatherColor(material.exposed, .36, b.material === 'brick' ? '#904f35' : '#5e665f'), randomFactory(patchSeed), profile, .021))
+      if (detailed && b.material === 'brick') for (let course = -1; course <= 1; course += 1) {
+        const py = y + course * .15, half = w * progress * .53
+        if (Math.abs(course * .15) + .04 > h * progress * .45 || py < .08 || py > Math.min(profileHeight(profile, u - half), profileHeight(profile, u + half)) - .06) continue
+        tube(facadePoint(b, side, u - half, py, .029), facadePoint(b, side, u + half, py, .029), .014, '#c4ac90', 'mortar')
+        const joint = u + half * (course % 2 ? -.35 : .35)
+        tube(facadePoint(b, side, joint, py, .029), facadePoint(b, side, joint, Math.max(.06, py - Math.min(.15, h * progress * .25)), .029), .012, '#c4ac90', 'mortar')
       }
     }
   }
+  if (!detailed) return
   // Long, branching fractures grow from stable seeded origins; they are visible
   // well before any masonry falls. Each segment is clipped to the surviving wall.
   for (let crack = 0; crack < Math.ceil(span * 0.8); crack += 1) {
-    const originU = 0.08 + random() * 0.84, originY = b.height * (0.15 + random() * 0.7), start = 0.05 + random() * 0.15
-    const progress = clamp((damage - start) / 0.42), direction = random() > 0.5 ? 1 : -1
-    const path = Array.from({ length: 10 }, (_, i) => [clamp(originU + direction * i * 0.055 / span + Math.sin(i * 2.3 + crack) * 0.045 / span, 0.015, 0.985), originY + i * (0.11 + b.height * 0.014)])
+    const originU = 0.08 + random() * 0.84, originY = b.height * (0.15 + random() * 0.55), start = crack === 0 ? .012 : .03 + random() * .13
+    const progress = Math.sqrt(clamp((damage - start) / .31)), direction = random() > 0.5 ? 1 : -1
+    const path = Array.from({ length: 10 }, (_, i) => [clamp(originU + direction * i * .09 / span + Math.sin(i * 2.3 + crack) * .085 / span, .015, .985), originY + i * (.14 + b.height * .016)])
     for (let step = 1; step < path.length; step += 1) {
       const amount = clamp(progress * (path.length - 1) - step + 1)
       if (amount <= 0) continue
       const a = path[step - 1], end = path[step], c = a.map((v, j) => v + (end[j] - v) * amount)
       if (a[1] >= profileHeight(profile, a[0]) - 0.035 || c[1] >= profileHeight(profile, c[0]) - 0.035) continue
-      tube(facadePoint(b, side, ...a, 0.02), facadePoint(b, side, ...c, 0.02), (0.008 + damage * 0.022) * (1 - step * 0.035), '#786b59', 'crack')
+      tube(facadePoint(b, side, ...a, .033), facadePoint(b, side, ...c, .033), (.021 + damage * .026) * (1 - step * .045), '#645747', 'crack')
       if (step % 3 === 0) {
         const fork = [clamp(c[0] - direction * 0.12 / span, 0.01, 0.99), c[1] + 0.1]
         if (fork[1] < profileHeight(profile, fork[0])) tube(facadePoint(b, side, ...c, 0.02), facadePoint(b, side, ...fork, 0.02), 0.008 + damage * 0.01, '#786b59', 'crack')
@@ -92,7 +108,8 @@ function addWallDetails(b, side, profile, damage, material, boxes, tubes, surfac
   }
   for (let i = 1; i < profile.length - 1; i += 2) {
     const u = i / (profile.length - 1), y = profile[i]
-    if (y < 0.1 || y > b.height - 0.02) continue
+    const originalHeight = b.type === 'ruin' ? b.height * [0, 0, .45, .76][side] : b.height
+    if (y < .1 || originalHeight - y < .26) continue
     const a = facadePoint(b, side, u, y - 0.12, 0), bend = facadePoint(b, side, u + 0.015, y + 0.12 + random() * 0.16, 0.015)
     tube(a, bend, 0.012, '#776b54', 'rebar')
     tube(bend, facadePoint(b, side, u + 0.025, bend[1] - b.base + 0.045, 0.12), 0.011, '#8d7058', 'rebar')
@@ -138,10 +155,11 @@ function rubblePile(b, side, profile, damage, ground, detailed, material) {
   for (let i = 0; i < segments; i += 1) face(vertices, [center, rim[i], rim[(i + 1) % segments]], [0, 1, 0])
   const surface = { vertices, color: weatherColor(material.wall, 0.38, '#8c8673'), kind: 'rubbleMound', building: b.id, support: 'ground' }
   const debris = [], count = Math.min(detailed ? 45 : 12, Math.max(2, Math.floor(volume * (detailed ? 25 : 8))))
+  const fragmentScale = Math.min(1, Math.cbrt(volume / .65))
   for (let i = 0; i < count; i += 1) {
     const angle = random() * Math.PI * 2, r = Math.sqrt(random()) * 0.83
     const x = pile.x + Math.cos(angle) * pile.rx * r, z = pile.z + Math.sin(angle) * pile.rz * r
-    const large = i % 7 === 0, w = (large ? 0.38 : 0.12) + random() * (large ? 0.28 : 0.24), h = 0.05 + random() * (large ? 0.22 : 0.12), d = 0.12 + random() * 0.28
+    const large = i % 7 === 0, w = ((large ? .38 : .12) + random() * (large ? .28 : .24)) * fragmentScale, h = (.05 + random() * (large ? .22 : .12)) * fragmentScale, d = (.12 + random() * .28) * fragmentScale
     const supportY = rubbleSurfaceY(pile, x, z)
     if (supportY === null) continue
     debris.push({ id: `${pile.id}/${i}`, building: b.id, position: [x, supportY + h / 2, z], size: [w, h, d], rotation: [0, random() * Math.PI * 2, 0], color: i % 3 === 0 ? material.exposed : i % 3 === 1 ? '#baa58b' : weatherColor(material.wall, 0.25), supportY, pile: pile.id,
@@ -160,7 +178,7 @@ export function createBuildingShell(b, state, detailed, ground) {
     const profile = state?.wallProfiles?.[side] || new Float32Array(b.fractures[side].points.length).fill(b.height * original)
     if (profile.some((h) => h > 0.03)) {
       surfaces.push(wallSurface(b, side, profile, weatherColor(material.wall, damage * 0.24)))
-      if (detailed) addWallDetails(b, side, profile, damage, material, boxes, tubes, surfaces)
+      addWallDetails(b, side, profile, damage, material, boxes, tubes, surfaces, detailed)
     }
     const rubble = rubblePile(b, side, profile, damage, ground, detailed, material)
     if (rubble) { piles.push(rubble.pile); surfaces.push(rubble.surface); debris.push(...rubble.debris) }

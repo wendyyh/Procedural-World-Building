@@ -172,8 +172,8 @@ assert.ok(isolated.every((loss) => loss === 1), 'An isolated interior roof fragm
 const detached = model.candidates.vines.find((plant) => !structureSupport(plant, mature))
 assert.ok(detached && plantGrowth(detached, 'vines', mature, DEFAULT_WORLD) === 0, 'Climbing plants must not float on a missing wall')
 
-const near = requestedDistricts({ x: 9, z: -7 })
-assert.equal(near.length, 25); assert.deepEqual(near[0], { x: 9, z: -7, distance: 0 }, 'Prefetch must prioritize the camera district')
+const near = requestedDistricts({ x: 9, z: -7 }, 1)
+assert.equal(near.length, 4); assert.deepEqual(near[0], { x: 2, z: -2, distance: 0 }, 'Prefetch must prioritize the camera district')
 const kinds = new Set(), buildingVariants = new Set(), roofForms = new Set(), plantForms = new Set()
 for (let x = -2; x <= 2; x += 1) for (let z = -2; z <= 2; z += 1) {
   const tile = createDistrict(DEFAULT_WORLD.seed, x, z); kinds.add(tile.kind)
@@ -241,6 +241,6 @@ try {
   assert.equal(reused.model, undefined, 'Structural aging must reuse building lots')
   let last = warm
   for (let x = 2; x < 58; x += 1) last = await view(x + 6, { x, z: 0 })
-  assert.ok(last.cachedDistricts <= 48 && last.cachedSnapshots <= 80, 'Exploring must keep worker caches bounded')
+  assert.ok(last.key === '2:0' && last.cachedDistricts <= 25 && last.cachedSnapshots <= 25, 'Exploring must keep worker caches bounded')
   console.log(`After Us verified: curved overview cutout, cached growth interpolation, autoplay loop, continuous daily lighting, midnight wrap, automatic clock, continuous districts, caretaker rules, time previews, seeded building controls, constrained layouts, material-dependent structural aging, continuous fractured walls, attached architectural details, supported slabs, layered rubble, settling animation, support-aware vines, opening habitats, habitat-specific botanical forms, finite smooth leaf meshes, varied roof silhouettes, curved frame attachments, prioritized streaming, shared species geometry, and bounded caches. Cold district computation: ${cold.computeMs.toFixed(1)} ms; warm preview: ${warm.computeMs.toFixed(1)} ms.`)
 } finally { await worker.terminate() }

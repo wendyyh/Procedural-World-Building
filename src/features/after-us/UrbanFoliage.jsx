@@ -1,9 +1,12 @@
 import { useCallback, useLayoutEffect, useMemo, useRef } from 'react'
 import { useFrame } from '@react-three/fiber'
 import { Color, DoubleSide, Object3D, Quaternion, Vector3 } from 'three'
-import { clamp, plantGrowth } from './worldModel.js'
+import { treeSize, clamp, climbingGrowth, plantGrowth } from './worldModel.js'
 import { structureSupport } from './buildingModel.js'
+import { SEASONS, seasonName, seasonalFoliage } from './seasons.js'
 import { foliageAsset, foliageColor } from './foliageGeometry.js'
+
+import { canopyBreeze } from './WorldBreeze.jsx'
 
 function useSnapshotAnimation(snapshot, animation, apply) {
   const previous = useRef(-1)
@@ -17,7 +20,7 @@ function useSnapshotAnimation(snapshot, animation, apply) {
 function PlantBatch({ plants, species, snapshot, config, detailed, animation }) {
   const ref = useRef(), dummy = useMemo(() => new Object3D(), [])
   const geometry = useMemo(() => foliageAsset(species, detailed), [species, detailed])
-  const colors = useMemo(() => plants.map((plant) => foliageColor(species, plant.variation, config.humidity)), [plants, species, config.humidity])
+  const colors = useMemo(() => plants.map((plant) => seasonalFoliage(foliageColor(species, plant.variation, config.humidity), config.season, plant.variation, species)), [plants, species, config.humidity, config.season])
   const apply = useCallback((current) => {
     let visible = 0
     plants.forEach((plant, i) => {
@@ -25,14 +28,17 @@ function PlantBatch({ plants, species, snapshot, config, detailed, animation }) 
       if (growth <= 0.025) return
       const reveal = clamp((growth - 0.025) / 0.16)
       let size = (0.5 + growth * 0.76) * (0.8 + plant.variation * 0.35) * reveal
-      if (plant.type === 'shrubs') size *= 1.22
+      if (plant.type === 'shrubs') size *= 1.35
       if (plant.type === 'roof') size *= 0.72
       if (species === 'ivy') size *= 1.2
+      if (config.season === 'winter') size *= .55
       dummy.position.set(plant.x, plant.y + 0.025, plant.z)
       // Local ivy faces +Z; keep its leaves outside the facade, aligned with
       // the host surface. Ground forms rotate only around their roots.
-      dummy.rotation.set(0, species === 'ivy' ? (plant.facing ?? 0) : plant.rotation, 0)
-      dummy.scale.setScalar(Math.max(0.0001, size)); dummy.updateMatrix()
+      dummy.rotation.set(plant.groundIvy ? -Math.PI / 2 : 0, species === 'ivy' && !plant.groundIvy ? (plant.facing ?? 0) : plant.rotation, 0)
+      dummy.scale.setScalar(Math.max(0.0001, size))
+      if (plant.kind === 'meadow') dummy.scale.y *= .45
+      dummy.updateMatrix()
       ref.current.setMatrixAt(visible, dummy.matrix); ref.current.setColorAt(visible, colors[i]); visible += 1
     })
     ref.current.count = visible
@@ -41,7 +47,7 @@ function PlantBatch({ plants, species, snapshot, config, detailed, animation }) 
   }, [plants, species, config, dummy, colors])
   useSnapshotAnimation(snapshot, animation, apply)
   return <instancedMesh ref={ref} args={[geometry, null, plants.length]} frustumCulled={false} castShadow={detailed && species !== 'clover'} receiveShadow>
-    <meshStandardMaterial vertexColors roughness={0.92} side={DoubleSide} />
+    <meshStandardMaterial onBeforeCompile={canopyBreeze} vertexColors roughness={0.92} side={DoubleSide} />
   </instancedMesh>
 }
 
@@ -49,11 +55,11 @@ function VineStems({ model, snapshot, animation }) {
   const ref = useRef(), dummy = useMemo(() => new Object3D(), [])
   const segments = useMemo(() => model.stems.flatMap((stem) => stem.path.slice(1).map((point, i) => {
     const from = new Vector3(...stem.path[i]), delta = new Vector3(...point).sub(from)
-    return { from, delta, x: point[0], y: point[1], z: point[2], length: delta.length(), rotation: new Quaternion().setFromUnitVectors(new Vector3(0, 1, 0), delta.clone().normalize()), progress: stem.hanging ? 0.28 + (i + 1) / 18 * 0.72 : (i + 1) / 18, building: stem.building, wallIndex: stem.wallIndices?.[i + 1], frameRib: stem.frameRib, frameProgress: (i + 1) / 18 * 0.9, roofIndex: stem.roofIndex, growthBias: stem.growthBias ?? 1 }
+    return { from, delta, x: point[0], y: point[1], z: point[2], length: delta.length(), rotation: new Quaternion().setFromUnitVectors(new Vector3(0, 1, 0), delta.clone().normalize()), progress: stem.hanging ? 0.28 + (i + 1) / 18 * 0.72 : (i + 1) / 18, building: stem.building, sourceId: stem.sourceId, wallSide: stem.wallSide, wallIndex: stem.wallIndices?.[i + 1], frameRib: stem.frameRib, frameProgress: (i + 1) / 18 * 0.9, roofIndex: stem.roofIndex, growthBias: stem.growthBias ?? 1 }
   })), [model])
   const apply = useCallback((current) => {
     segments.forEach((segment, i) => {
-      const growth = (current.climbers.find((b) => b.id === segment.building)?.value || 0) * segment.growthBias
+      const growth = climbingGrowth(segment, current) * segment.growthBias
       const amount = structureSupport(segment, current) * (animation ? clamp((growth * 1.25 - segment.progress) * 18) : segment.progress < growth * 1.25 ? 1 : 0)
       dummy.position.copy(segment.from).addScaledVector(segment.delta, amount * 0.5); dummy.quaternion.copy(segment.rotation)
       dummy.scale.set(0.017, Math.max(0.0001, segment.length * amount), 0.017); dummy.updateMatrix(); ref.current.setMatrixAt(i, dummy.matrix)
@@ -67,26 +73,26 @@ function VineStems({ model, snapshot, animation }) {
 function TreeBatch({ plants, species, snapshot, config, detailed, animation }) {
   const trunks = useRef(), crowns = useRef(), dummy = useMemo(() => new Object3D(), [])
   const geometry = useMemo(() => foliageAsset(species, detailed), [species, detailed])
-  const colors = useMemo(() => plants.map((plant) => foliageColor(species, plant.variation, config.humidity)), [plants, species, config.humidity])
+  const colors = useMemo(() => plants.map((plant) => seasonalFoliage(foliageColor(species, plant.variation, config.humidity), config.season, plant.variation, species)), [plants, species, config.humidity, config.season])
   const apply = useCallback((current) => {
     let visible = 0
     plants.forEach((plant, i) => {
       const growth = plantGrowth(plant, 'trees', current, config)
       if (growth <= 0.1) return
-      const size = (0.7 + growth * 2.25) * (0.85 + plant.variation * 0.28) * clamp((growth - 0.1) / 0.2)
+      const size = treeSize(plant,growth,current.year,config)
       dummy.position.set(plant.x, plant.y, plant.z); dummy.rotation.set(0, plant.rotation, 0)
       dummy.scale.setScalar(Math.max(0.0001, size)); dummy.updateMatrix()
       trunks.current.setMatrixAt(visible, dummy.matrix); crowns.current.setMatrixAt(visible, dummy.matrix)
       crowns.current.setColorAt(visible, colors[i]); visible += 1
     })
-    trunks.current.count = visible; crowns.current.count = visible
+    trunks.current.count = visible; crowns.current.count = config.season === 'winter' ? 0 : visible
     trunks.current.instanceMatrix.needsUpdate = true; crowns.current.instanceMatrix.needsUpdate = true
     if (crowns.current.instanceColor) crowns.current.instanceColor.needsUpdate = true
   }, [plants, config, dummy, colors])
   useSnapshotAnimation(snapshot, animation, apply)
   return <group>
-    <instancedMesh ref={trunks} args={[geometry.wood, null, plants.length]} frustumCulled={false} castShadow={detailed}><meshStandardMaterial color={species === 'birch' ? '#b5b3a0' : '#84755e'} vertexColors roughness={1} /></instancedMesh>
-    <instancedMesh ref={crowns} args={[geometry.leaves, null, plants.length]} frustumCulled={false} castShadow={detailed} receiveShadow><meshStandardMaterial vertexColors side={DoubleSide} roughness={0.94} /></instancedMesh>
+    <instancedMesh ref={trunks} args={[geometry.wood, null, plants.length]} frustumCulled={false} castShadow={detailed}><meshStandardMaterial color={species === 'birch' ? '#eee9db' : '#84755e'} vertexColors roughness={1} /></instancedMesh>
+    <instancedMesh ref={crowns} args={[geometry.leaves, null, plants.length]} frustumCulled={false} castShadow={detailed} receiveShadow><meshStandardMaterial onBeforeCompile={canopyBreeze} vertexColors side={DoubleSide} roughness={0.94} /></instancedMesh>
   </group>
 }
 
@@ -94,10 +100,10 @@ function Flowers({ plants, snapshot, config, animation }) {
   const flowers = useRef(), stems = useRef(), dummy = useMemo(() => new Object3D(), [])
   const apply = useCallback((current) => {
     plants.forEach((plant, i) => {
-      const growth = plantGrowth(plant, 'flowers', current, config), reveal = clamp((growth - 0.12) / 0.2)
+      const growth = plantGrowth(plant, 'flowers', current, config), reveal = clamp((growth - 0.12) / 0.2) * SEASONS[seasonName(config.season)].bloom
       for (let bloom = 0; bloom < 3; bloom += 1) {
         const angle = bloom * 2.399 + plant.rotation, x = plant.x + Math.cos(angle) * 0.1, z = plant.z + Math.sin(angle) * 0.1
-        const height = (0.25 + growth * 0.32 + bloom * 0.06) * reveal, radius = Math.max(0.0001, (0.045 + plant.variation * 0.025) * reveal)
+        const height = (0.14 + growth * 0.2 + bloom * 0.035) * reveal, radius = Math.max(0.0001, (0.045 + plant.variation * 0.025) * reveal)
         dummy.position.set(x, plant.y + height, z); dummy.rotation.set(0, angle, 0)
         dummy.scale.set(radius, radius * 0.65, radius); dummy.updateMatrix(); flowers.current.setMatrixAt(i * 3 + bloom, dummy.matrix)
         dummy.position.set(x, plant.y + height / 2, z); dummy.scale.set(0.008 * reveal + 0.0001, Math.max(0.0001, height), 0.008 * reveal + 0.0001)

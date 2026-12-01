@@ -1,3 +1,4 @@
+import { nearbyTiles } from './lib/worldBounds.js'
 import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Canvas, useThree } from '@react-three/fiber'
 import { OrbitControls } from '@react-three/drei'
@@ -10,8 +11,10 @@ import { DEFAULT_VOXEL_CONFIG, VoxelStudy } from './features/voxel/VoxelStudy.js
 import { ShaderLab } from './features/shaders/ShaderLab.jsx'
 import { NoiseLab } from './features/noise/NoiseLab.jsx'
 import { PresetPanelLoader } from './features/presets/PresetPanelLoader.jsx'
+import { AfterUsBrand } from './AfterUsBrand.jsx'
 import { ExperimentIndex, Overview } from './PortfolioPages.jsx'
 import { AfterUsWorld } from './features/after-us/AfterUsWorld.jsx'
+import { BuildingViewer } from './features/after-us/BuildingViewer.jsx'
 import { EXPERIMENTS, experimentHref } from './experiments.js'
 import { ScatteringStudy } from './features/environment/ScatteringStudy.jsx'
 import { PathwaysStudy } from './features/environment/PathwaysStudy.jsx'
@@ -170,17 +173,9 @@ function TerrainExperience({ config, setConfig, wireframe, setWireframe, contour
       }]
     }
 
-    const nextChunks = []
-    for (let z = activeChunk.z - 1; z <= activeChunk.z + 1; z += 1) {
-      for (let x = activeChunk.x - 1; x <= activeChunk.x + 1; x += 1) {
-        nextChunks.push({
-          x,
-          z,
-          field: getTerrainField({ ...generatorConfig, originX: x, originY: z }),
-        })
-      }
-    }
-    return nextChunks
+    return nearbyTiles(activeChunk,1).map(({x,z})=>({
+      x,z,field:getTerrainField({...generatorConfig,originX:x,originY:z})
+    }))
   }, [activeChunk.x, activeChunk.z, config.worldMode, generatorConfig])
 
   const activeField = config.worldMode === 'bounded'
@@ -244,7 +239,7 @@ function TerrainExperience({ config, setConfig, wireframe, setWireframe, contour
 
         <div className="terrain-readout" aria-live="polite">
           <span className="readout-label">
-            {config.worldMode === 'streaming' ? 'Streaming field' : 'Bounded field'}
+            {config.worldMode === 'streaming' ? '5 × 5 terrain field' : 'Bounded field'}
           </span>
           <strong>{config.erosionEnabled ? 'Eroded ' : ''}{SHAPING_LABELS[config.shaping]}</strong>
           <span>
@@ -315,6 +310,7 @@ function getViewFromHash() {
   if (experiment) return experiment.slug
   if (hash === '#experiments') return 'experiments'
   if (hash === '#world') return 'world'
+  if (hash === '#architecture') return 'architecture'
   return 'overview'
 }
 
@@ -347,17 +343,16 @@ export default function App() {
 
   return (
     <>
-      <nav className="site-nav" aria-label="Portfolio navigation">
-        <a className="site-brand" href="#overview" aria-label="Procedural World overview">
-          <span className="brand-mark" aria-hidden="true">◈</span>
-          <span>WORLD / BUILDER</span>
+      {!['world', 'architecture'].includes(view) && <nav className="site-nav" aria-label="Portfolio navigation">
+        <a className="site-brand" href="#overview" aria-label="After Us overview">
+          <AfterUsBrand />
         </a>
         <div className="nav-links">
           <a href="#overview" aria-current={view === 'overview' ? 'page' : undefined}>Overview</a>
           <a href="#world" aria-current={view === 'world' ? 'page' : undefined}>World</a>
           <a href="#experiments" aria-current={view === 'experiments' || EXPERIMENTS.some(({ slug }) => slug === view) ? 'page' : undefined}>Experiments</a>
         </div>
-      </nav>
+      </nav>}
       {EXPERIMENTS.some(({ slug }) => slug === view) && (
         <nav className="experiment-nav" aria-label="Experiment navigation">
           <a href="#experiments" className="experiment-back">← All experiments</a>
@@ -366,7 +361,7 @@ export default function App() {
           </div>
         </nav>
       )}
-      {view === 'overview' ? <Overview /> : view === 'world' ? <AfterUsWorld /> : view === 'experiments' ? <ExperimentIndex /> : view === 'noise' ? <NoiseLab /> : view === 'scatter' ? <ScatteringStudy /> : view === 'paths' ? <PathwaysStudy config={pathConfig} setConfig={setPathConfig} /> : view === 'flow' ? <FlowFieldStudy pathConfig={pathConfig} /> : view === 'shaders' ? <ShaderLab /> : view === 'branching' ? <BranchingForms /> : view === 'worldlines' ? <WorldlinesStudy /> : view === 'voxel' ? (
+      {view === 'overview' ? <Overview /> : view === 'world' ? <AfterUsWorld /> : view === 'architecture' ? <BuildingViewer /> : view === 'experiments' ? <ExperimentIndex /> : view === 'noise' ? <NoiseLab /> : view === 'scatter' ? <ScatteringStudy /> : view === 'paths' ? <PathwaysStudy config={pathConfig} setConfig={setPathConfig} /> : view === 'flow' ? <FlowFieldStudy pathConfig={pathConfig} /> : view === 'shaders' ? <ShaderLab /> : view === 'branching' ? <BranchingForms /> : view === 'worldlines' ? <WorldlinesStudy /> : view === 'voxel' ? (
         <VoxelStudy
           config={voxelConfig}
           setConfig={setVoxelConfig}

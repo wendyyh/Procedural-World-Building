@@ -1,0 +1,32 @@
+.world-debug { --debug-height: max(260px, calc(100dvh - 332px)); position: absolute; z-index: 8; top: 92px; right: 20px; width: 290px; max-height: var(--debug-height); overflow: hidden; border: 1px solid #d3d9c5; border-radius: 12px; color: #3b533e; background: #faf8efef; box-shadow: 0 8px 30px #283d251a; font: 12px/1.5 sans-serif; }
+.world-debug:not([open]) { width: 220px; max-width: calc(100vw - 24px); }
+.world-debug.with-agents { --debug-height: calc(100dvh - 40px); top: 20px; left: 20px; right: auto; max-height: calc(100dvh - 40px); }
+.world-debug > summary { position: sticky; top: 0; z-index: 1; background: #fcfbf5ed; }
+.world-debug .debug-status { margin-left: auto; color: #7c866f; font-size: 10px; font-weight: 400; line-height: 20px; }
+.debug-content { padding: 0 14px; max-height: calc(var(--debug-height) - 46px); display: flex; flex-direction: column; }
+.debug-switches { flex-shrink: 0; }
+.debug-switches .debug-switch { padding: 9px 0; border-bottom: 1px solid #dde2d2; }
+.debug-insights { overflow-y: auto; min-height: 0; padding-bottom: 12px; scrollbar-width: thin; }
+.debug-intro, .debug-detail p { color: #78826c; font-size: 11px; line-height: 1.6; }
+.debug-content section:empty { display: none; }
+.debug-switch { display: flex; justify-content: space-between; gap: 10px; align-items: center; cursor: pointer; }
+.debug-switch strong, .debug-switch small { display: block; }
+.debug-switch strong { font-size: 12px; font-weight: 600; }
+.debug-switch small { font-size: 10px; color: #808972; margin-top: 3px; }
+.debug-switch input { appearance: none; position: relative; width: 30px; height: 18px; border: 1px solid #bdc8b5; border-radius: 12px; background: #dce2d3; flex-shrink: 0; cursor: pointer; }
+.debug-detail { margin-top: 12px; }
+.debug-detail label { display: grid; gap: 5px; font-size: 11px; }
+.debug-detail button, .debug-detail select { width: 100%; padding: 8px; border: 1px solid #cbd5be; border-radius: 6px; color: #49653f; background: #f1f4e8; font: inherit; font-size: 11px; cursor: pointer; }
+.debug-detail button:disabled { opacity: .45; cursor: default; }
+.debug-gradient { height: 9px; border-radius: 5px; margin-top: 12px; }
+.debug-scale { display: flex; justify-content: space-between; font-size: 10px; color: #7f866f; margin-top: 4px; }
+.debug-structure-key { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 6px; font-size: 10px; }
+.debug-structure-key li { display: flex; align-items: center; gap: 5px; }
+.debug-structure-key i { width: 9px; height: 9px; border-radius: 2px; }
+.debug-parcel-label { display: block; white-space: nowrap; padding: 3px 6px; border: 1px solid #d6ddc7; border-radius: 5px; background: #f5f5e8d9; color: #5b6e50; font: 10px/1.4 sans-serif; }
+.world-debug :focus-visible { outline: 2px solid #66865b; outline-offset: 2px; }
+@media (max-width: 640px) { .world-debug { right: 12px; width: min(260px, calc(100vw - 24px)); } .world-debug.with-agents { --debug-height: calc(100dvh - 40px); top: 12px; left: 12px; max-height: 38dvh; } }
+
+.debug-switch input::after { content: ""; position: absolute; top: 2px; left: 2px; width: 12px; height: 12px; border-radius: 50%; background: #fffdf5; transition: transform .15s; }
+.debug-switch input:checked { background: #66865b; border-color: #66865b; }
+.debug-switch input:checked::after { transform: translateX(12px); }
