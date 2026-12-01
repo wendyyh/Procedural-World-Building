@@ -283,6 +283,18 @@
 .virtual-player-panel button { padding: 6px 9px; border: 1px solid #bbc5b6; border-radius: 5px; background: #e2e9dc; color: inherit; font: inherit; font-size: .76rem; cursor: pointer; }
 
 .virtual-player-panel { max-height: calc(100% - 40px); overflow: auto; }
+.player-environment { position: absolute; z-index: 2; top: 18px; right: 18px; width: min(270px, calc(100% - 36px)); max-height: calc(100% - 36px); overflow: auto; box-sizing: border-box; background: #f5f3e9f5; color: #35483c; border-radius: 8px; box-shadow: 0 3px 20px #34413626; font-size: .85rem; }
+.player-environment summary { padding: 12px 15px; font-weight: 700; cursor: pointer; }
+.player-environment section { padding: 0 15px 14px; }
+.player-environment dl { display: grid; grid-template-columns: 1fr auto; gap: 3px 10px; margin: 8px 0 0; }
+.player-environment dd { margin: 0; text-align: right; font-variant-numeric: tabular-nums; }
+.player-environment p { margin: 10px 0; }
+.player-environment small { display: block; margin-top: 6px; }
+.player-environment .player-climate { margin-top: 12px; padding-top: 8px; border-top: 1px solid #bdc5b7; }
+@media (max-width: 640px) {
+  .player-environment { width: 218px; right: 10px; top: 10px; max-height: 34dvh; }
+  .player-environment ~ .virtual-player-panel { max-height: 54dvh; }
+}
 .tour-rules { margin-top: 10px; padding-top: 8px; border-top: 1px solid #bec9b7; }
 .tour-rules summary { cursor: pointer; font-size: .83rem; }
 .tour-rules[open] summary { margin-bottom: 8px; }

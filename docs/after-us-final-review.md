@@ -47,6 +47,8 @@ Both captures below show `courtyard-8` at year 5 with the same camera. Follow th
 
 ## What the runtime computes
 
+The virtual player's **Environment parameters** panel opens with the survey. It shows the chosen site and its score, then the planting site's light or moisture and the next five-year interval. The climate settings stay visible below these readings.
+
 | System | Inputs and algorithm | Evidence and limits |
 | --- | --- | --- |
 | Terrain | A seeded three-octave simplex field, three thermal erosion iterations, and shaped river, ridge and reserve masks produce the height grid. Saved footprints level the ground under existing houses. | Switch landform at a fixed seed. The land-use mask constrains where a new footprint can go. The earlier hillside foundation is a documented reason for that constraint. [Terrain implementation](../src/features/after-us/neighborhoodTerrain.js) |

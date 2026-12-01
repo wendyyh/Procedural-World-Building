@@ -1,20 +1,48 @@
 import { gardenNote, planGardenVisit } from './wallGardenModel.js'
 import { useGardenClock } from './WallGarden.jsx'
-import { advanceWorld, createDistrict } from './worldModel.js'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { newPlayerWorld } from './builderModel.js'
 import { createBirdHabitat, MAX_BIRDS } from './birdModel.js'
 import { AfterUsScene } from './AfterUsScene.jsx'
 import { applyPlayerAction, choosePlayerAction, tour, tourParcel } from './virtualPlayer.js'
 import { useDistrictStream } from './useDistrictStream.js'
-import { housingDesigns } from './housingDesigns.js'
-import { CHUNK_SIZE, DEFAULT_WORLD, districtGroundAt } from './worldModel.js'
+import { housingDesigns, ROOF_LABELS } from './housingDesigns.js'
+import { advanceWorld, cellAt, CHUNK_SIZE, createDistrict, DEFAULT_WORLD, districtGroundAt } from './worldModel.js'
 import { createDayClock } from './dayNight.js'
+
+const percent = value => Math.round(value * 100) + '%'
+const actionNames = { room: 'Choose a house site', meadow: 'Sow a meadow', birch: 'Plant a birch', wait: 'Let the habitat grow', move: 'Visit the next parcel', relocate: 'Find another building lot' }
+
+function EnvironmentReadout({ action, entry, config, priority, year, lastChange, done }) {
+  const [expanded, setExpanded] = useState(true)
+  const index = action?.x !== undefined ? cellAt(action.x, action.z) : null
+  const shape = action?.shape
+  return <details className="player-environment" open={expanded} onToggle={e => setExpanded(e.currentTarget.open)}>
+    <summary>Environment parameters</summary>
+    <section>
+      <strong>{done ? 'Survey complete' : actionNames[action?.kind] || 'Reading the parcel…'}</strong>
+      <dl>
+        {index !== null && <><dt>Selected site</dt><dd>({action.x}, {action.z})</dd></>}
+        {shape && <><dt>Site priority</dt><dd>{priority === 'light' ? 'Preserve daylight' : 'Near parcel centre'}</dd>
+          <dt>Footprint</dt><dd>{shape.width} × {shape.depth} m</dd><dt>House</dt><dd>{shape.floors}F · {ROOF_LABELS[shape.roofForm]}</dd>
+          <dt>{priority === 'light' ? 'Total added shade' : 'Distance to centre'}</dt><dd>{Math.abs(action.survey.winner.score).toFixed(2)}{priority === 'centre' && ' m'}</dd></>}
+        {action?.kind === 'meadow' && <><dt>Site light</dt><dd>{percent(entry.model.light[index])}</dd></>}
+        {action?.kind === 'birch' && <><dt>Site moisture</dt><dd>{percent(entry.model.moisture[index])}</dd></>}
+        {action?.kind === 'wait' && <><dt>Simulation year</dt><dd>{year} → {year + action.years}</dd></>}
+      </dl>
+      {shape && priority === 'light' && <small>Light loss summed over affected survey cells.</small>}
+      {lastChange && <p><b>Last change</b> {lastChange}</p>}
+      <small className="player-climate">Fixed for this run</small>
+      <dl><dt>Sunlight</dt><dd>{percent(config.sunlight)}</dd><dt>Humidity</dt><dd>{percent(config.humidity)}</dd><dt>Soil quality</dt><dd>{percent(config.soilQuality)}</dd></dl>
+    </section>
+  </details>
+}
 
 export function VirtualPlayerBuild({ seed, settings, season }) {
   const [world, setWorld] = useState(() => ({ ...newPlayerWorld(), seed }))
   const [step, setStep] = useState(0), [running, setRunning] = useState(true)
   const [message, setMessage] = useState('Surveying the starting parcel.')
+  const [lastChange, setLastChange] = useState('')
   const [priority, setPriority] = useState('light')
   const [showRules, setShowRules] = useState(false)
   const [observe, setObserve] = useState(false)
@@ -42,6 +70,9 @@ export function VirtualPlayerBuild({ seed, settings, season }) {
   const marker = action?.x === undefined ? null : [focus.x + action.x, districtGroundAt(entry.model, action.x, action.z) + .13, focus.z + action.z]
   const next = useCallback(() => {
     if (!action) return
+    if (action.kind === 'room') setLastChange(design.name + ' built at (' + action.x + ', ' + action.z + ').')
+    if (action.kind === 'meadow' || action.kind === 'birch') setLastChange((action.kind === 'meadow' ? 'Meadow sown' : 'Birch planted') + ' at (' + action.x + ', ' + action.z + ').')
+    if (action.kind === 'wait') setLastChange('Year ' + world.year + ' → ' + (world.year + action.years) + '.')
     if (action.kind === 'relocate') {
       if (!tourParcel(step,retry+1)) {
         setStep(step+1)
@@ -58,7 +89,7 @@ export function VirtualPlayerBuild({ seed, settings, season }) {
     setWorld(current => applyPlayerAction(current, entry.model.key, action, step))
     setMessage(step === tour.length - 1 && action.kind === 'move' ? 'Survey complete. ' + action.message.replace('Continue the survey.', '').trim() : action.message + (action.x !== undefined ? ' (' + action.x + ', ' + action.z + ')' : ''))
     if (action.kind === 'move') setStep(step + 1)
-  }, [action, entry, step, retry, design, cx, cz])
+  }, [action, entry, step, retry, design, cx, cz, world.year])
   useEffect(() => {
     if (!ready || done || !running || observe) return
     const timer = setTimeout(next, 2800)
@@ -69,6 +100,7 @@ export function VirtualPlayerBuild({ seed, settings, season }) {
       <AfterUsScene tiles={stream.tiles} config={config} overlay="natural" siteMarker={marker} focus={cameraFocus} onFocus={setCameraFocus} jump={jump} dayClock={clock}
         debug={{ agents: observe }} editor={{ mode: 'explore', model: showRules && survey ? entry.model : null, fieldCells: showRules ? survey?.cells : undefined, habitatEditingDisabled: true, onObserve: () => setObserve(true), onCloseObserver: () => setObserve(false) }} />
     </section>
+    {!observe && <EnvironmentReadout action={action} entry={entry} config={config} priority={priority} year={world.year} lastChange={lastChange} done={done} />}
     <aside className="virtual-player-panel">
       <small>Virtual player · {built.length} / {housingDesigns.length} designs built</small>
       <h2>{design.name}</h2>
