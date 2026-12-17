@@ -4,6 +4,8 @@
 
 ## Final submission
 
+[Open the interactive After Us world](https://after-us-sigma.vercel.app/) or [try the garden wall comparison](https://after-us-sigma.vercel.app/#field-study).
+
 The film runs **3:30** at 1920 × 1080 and is silent for live narration.
 
 - [Download the final film (MP4, 40 MB)](https://github.com/wendyyh/Procedural-World-Building/raw/refs/heads/main/After-Us-Final-Review.mp4)
@@ -19,17 +21,17 @@ After Us explores generative world design through seeded randomness, coherent no
 
 ## Contents
 
-- [Run locally](#run-locally)
-- [Explore the application](#explore-the-application)
-- [After Us world](#after-us-world)
-- [Overview cutout](#overview-cutout)
-- [Procedural systems](#procedural-systems)
-- [Experiments](#experiments)
-- [Architecture and performance](#architecture-and-performance)
-- [Verification](#verification)
-- [Optional cloud saves](#optional-cloud-saves)
-- [Current scope](#current-scope)
-- [Project notebook](#project-notebook)
+| Where to go | What it covers |
+| --- | --- |
+| [Final submission](#final-submission) | The interactive project, film and two narration scripts. |
+| [Learning journey](docs/learning-journey.md) | The first terrain study, the hillside placement problem and the final paired experiment. |
+| [Run locally](#run-locally) · [Application routes](#explore-the-application) | Start a local copy or go directly to a study. |
+| [After Us world](#after-us-world) | Building, planting and inspecting habitat fields, generated structures and bird decisions. |
+| [Overview cutout](#overview-cutout) · [Procedural systems](#procedural-systems) | How the landing scene grows and which rules connect the simulation. |
+| [Experiments](#experiments) · [Project notebook](docs/README.md) | Nine interactive studies, with screenshots and implementation notes. |
+| [Final review evidence](docs/after-us-final-review.md) | Fixed-seed comparisons, key parameters, research, AI assistance and asset credits. |
+| [Architecture](#architecture-and-performance) · [Verification](#verification) | Worker-based generation, rendering and deterministic checks. |
+| [Cloud saves](#optional-cloud-saves) · [Current scope](#current-scope) | Which studies can save state and where the simulation has limits. |
 
 ## Run locally
 

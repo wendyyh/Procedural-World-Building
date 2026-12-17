@@ -1,0 +1,8 @@
+.git
+.obsidian
+.env*
+docs
+output
+dist
+node_modules
+After-Us-Final-Review.mp4
