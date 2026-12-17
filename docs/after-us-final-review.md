@@ -2,18 +2,22 @@
 
 **Review question** · When people leave, how does the architecture they leave behind change where the next plant can grow?
 
-## A 3:30 edit for live narration
+## Film and narration
 
-Export a 210-second MP4 or MOV at 1920 × 1080. Submit a link that allows the reviewer to download the file. Capture both members of each comparison at the same year and camera angle. Enlarge the relevant readout in the edit.
+The silent film has eight chapters. The timed script follows continuous playback. The extended script uses the same film with four pauses for discussion.
 
-| Time | Show on screen | Spoken point |
-| --- | --- | --- |
-| 0:00–0:30 | Open on a bird approaching the wall. Freeze on the dropped berry. Cut briefly to the whole neighborhood. | “A bird can carry a seed to a place where it will never grow. What does the wall have to do with that?” Name *Cloud Gardens* and its planted miniature ruins. Introduce the player's role in choosing the conditions for a future habitat. |
-| 0:30–1:00 | Open Parcel. Draw a room. On one 3.5 × 3 m footprint, change the target from 36 to 24 m². Keep the camera fixed and show the roofline and floor count. | Dividing the target area by the footprint and rounding up changes four floors to three. Each floor adds 1.95 m. The shape and shade follow the player's choice. |
-| 1:00–1:35 | Inspect a fern at year 5. Pin its outcome, edit a nearby room, and switch between Pinned and Current. Crop to the root light and growth readouts. | Follow one root through light, moisture and growth. Read the measured difference, including a zero result when the root is outside the changed shade. |
-| 1:35–2:30 | Open `#field-study` at `courtyard-8`. At year 5 toggle **Wall available** and **Wall excluded**. Trace the line from shrub to perch, then across the dotted drop to the landing ring. Briefly show `wetland-9` as the control with identical outcomes. | Holl's pasture study distinguished seeds arriving from seedlings establishing. Our comparison changes one permission. On the first seed the same shrub feeds both trips. The berry lands on masonry in one run and germinates near a post in the other. At the second site the post is already the preferred perch. |
-| 2:30–3:20 | Let one flight play in the field study. Then cut to a planted parcel with mature meadow and a supported roof. Open Birdwatching, show a live bird's target and reason, and close the overlay for its approach. | Describe what the guest just saw, including how the parcel bird chooses food or rest. The five-year field-study replay reconstructs one calculated event. The Birdwatching panel follows live agents. Record the parcel from your own saved world. The virtual player builds in a temporary world. |
-| 3:20–3:30 | Keep a legible end card over the final still. Put full source links with the video. | Credit your actual contribution, Codex assistance, software, fonts, design references, research and any audio or external footage used in editing. |
+[Final film (MP4)](../After-Us-Final-Review.mp4) · [Timed narration (3:30)](After-Us-Presentation-Script.txt) · [Extended presentation (about 5:40)](After-Us-Presentation-Script-Extended.txt)
+
+| Film time | Chapter |
+| --- | --- |
+| 0:00–0:30 | Who inherits the places we build? |
+| 0:30–1:00 | A room from two corners |
+| 1:00–1:26 | Growth at one root |
+| 1:26–2:02 | Watch the virtual player build |
+| 2:02–2:30 | The garden wall experiment |
+| 2:30–2:56 | Live parcel birdwatching |
+| 2:56–3:18 | Replay the berry flight |
+| 3:18–3:30 | Credits |
 
 ## Precedents, evidence and the change to the design
 
@@ -43,7 +47,7 @@ Both captures below show `courtyard-8` at year 5 with the same camera. Follow th
 ## Two comparisons captured in the running game
 
 - **Change only the floor-area target.** On a 3.5 × 3 m footprint, 36 m² produced four floors and a height of 7.80 m. Reducing the target to 24 m² produced three floors and a height of 5.85 m. The building keeps whole floors, so the resulting total area can exceed the target.
-- **Change only the automatic player's priority.** From the neighborhood, select **Watch virtual player build**, then **Trace decision**. On the first stop of seed `after-us-city`, 14 of 81 sampled sites could fit the house. Preserve daylight selected (2, 0). Near parcel centre selected (0, 0). Both choices used the same eligible sites. The scores use different units, so compare the selected locations and shadows.
+- **Change only the automatic player's priority.** From the neighborhood, select **Watch virtual player build**. The first survey opens paused with **Trace decision** expanded. Change **House site priority** to compare the two locations, then choose **Next action** for one step or **Run player** for the rest of the tour. On the first stop of seed `after-us-city`, 14 of 81 sampled sites could fit the house. Preserve daylight selected (2, 0). Near parcel centre selected (0, 0). Both choices used the same eligible sites. The scores use different units, so compare the selected locations and shadows.
 
 ## What the runtime computes
 
@@ -60,9 +64,9 @@ The virtual player's **Environment parameters** panel opens with the survey. It 
 
 ## Authorship, references and external material
 
-- **Design direction documented in the project conversation** · Empty parcels, player-drawn footprints, six-house coverage, level building land, irregular water reserves, birdwatching and readable reasons for decisions. Show the earlier hillside-foundation screenshot alongside the revised placement rule if discussing design iteration.
-- **AI assistance** · Codex contributed implementation code, numerical heuristics, interface copy, tests and this review outline. The 36 m² default, four-floor cap, species thresholds, candidate scores and other coefficients are explicit design assumptions. The running game evaluates JavaScript rules. Palette, camera composition, the six briefs and the tour order are authored inputs. Credit personal implementation and testing only where you can identify the work.
+- **Design direction documented in the project conversation** · Empty parcels, player-drawn footprints, six-house coverage, level building land, irregular water reserves, birdwatching and readable reasons for decisions.
+- **AI assistance** · Codex contributed implementation code, numerical heuristics, interface copy, tests and the review notes. The 36 m² default, four-floor cap, species thresholds, candidate scores and other coefficients are explicit design assumptions. The running game evaluates JavaScript rules. Palette, camera composition, the six briefs and the tour order are authored inputs.
 - **Visual reference** · *Cloud Gardens* informed the diorama and interaction direction. The reviewed After Us scene constructs its buildings, foliage, birds, terrain and water in code. The project file inventory contains the bundled font and documentation screenshots. [Cloud Gardens](https://store.steampowered.com/app/1372320/Cloud_Gardens/)
 - **Runtime dependencies** · Three.js (MIT) renders the meshes. React (MIT), React Three Fiber and Drei (MIT) handle UI, scene composition and controls. Jonas Wagner’s simplex-noise (MIT) provides the noise primitive. Vite (MIT) builds the application. The wider project includes the Firebase JS SDK (Apache-2.0) for optional preset services. [Three.js](https://github.com/mrdoob/three.js) · [React](https://github.com/facebook/react) · [Fiber](https://github.com/pmndrs/react-three-fiber) · [Drei](https://github.com/pmndrs/drei) · [simplex-noise](https://github.com/jwagner/simplex-noise.js) · [Installed dependency record](../package-lock.json)
 - **Type** · Kalam Light, Indian Type Foundry, is bundled under SIL OFL 1.1. The UI stylesheet requests Manrope and DM Mono from Google Fonts, both SIL OFL 1.1. [Bundled Kalam license](../public/fonts/kalam/OFL.txt) · [Manrope license](https://github.com/google/fonts/blob/main/ofl/manrope/OFL.txt) · [DM Mono license](https://github.com/google/fonts/blob/main/ofl/dmmono/OFL.txt)
-- **Video credits** · A compact end card can read “After Us · Weicong Hong / Implementation assistance: Codex / React · Three.js · R3F · Drei · simplex-noise / Kalam · Manrope · DM Mono / Visual reference: Cloud Gardens / Ecological study: K. D. Holl (1998).” If discussing the railway landscape, include Grün Berlin, Natur Park Südgelände. Credit any music, stock footage or other material actually added during editing alongside the download link.
+- **Film** · Weicong Hong directed *After Us*. Codex assisted with implementation and video production. The film is silent and both scripts are written for live narration.

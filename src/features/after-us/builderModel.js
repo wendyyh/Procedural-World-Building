@@ -3,7 +3,7 @@ import { canalX, railZ, districtGroundAt, waterHeight, DEFAULT_WORLD } from './w
 import { SEEDS } from './plantedEcology.js'
 import { ivyWallPoint, validWallAnchor } from './ivyWall.js'
 
-import { ROOF_LABELS, housingDesigns } from './housingDesigns.js'
+import { MAX_ROOM_FLOORS, ROOF_LABELS, housingDesigns } from './housingDesigns.js'
 import { WALL_SITE } from './wallGardenModel.js'
 import { naturalGround } from './neighborhoodTerrain.js'
 
@@ -15,6 +15,16 @@ export const BUILD_KIT = Object.freeze({
   ruin: { name: 'Garden ruin', type: 'ruin', variant: 'broken-hall', width: 3, depth: 3, height: 2.5, roofForm: 'flat', material: 'brick', hint: 'Salvaged walls and an open frame. Plant ivy to reclaim their edges.' },
 })
 export const EMPTY_PARCEL = Object.freeze({ buildings: [], plants: [] })
+
+export function editBuilding(building, patch) {
+  const edited = { ...building, ...patch, customized: true }
+  if (building.kind === 'room' && patch.floors !== undefined) {
+    // Older homes may keep their height or lose a storey at a time.
+    const ceiling = Math.max(MAX_ROOM_FLOORS, building.floors)
+    edited.floors = Math.max(1, Math.min(ceiling, patch.floors))
+  }
+  return edited
+}
 
 export function newPlayerWorld() {
   return { version: 1, seed: 'after-us-city', year: 0, districts: {} }

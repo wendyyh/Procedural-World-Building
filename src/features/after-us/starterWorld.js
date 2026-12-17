@@ -1,4 +1,5 @@
 import { buildingDraft, EMPTY_PARCEL, validateBuildingSite as validateBuilding, validateSeedSite as validateSeed } from './builderModel.js'
+import { MAX_ROOM_FLOORS } from './housingDesigns.js'
 import { createDistrict, DEFAULT_WORLD, districtKey } from './worldModel.js'
 
 // Apply once, including to existing saves; removed starter houses stay removed.
@@ -63,7 +64,7 @@ export function reshapeStarterBuildings(world, settings) {
     const model = createDistrict(world.seed, x, z, { ...DEFAULT_WORLD, playerBuilt: true, districtEdits: { [key]: { buildings, plants } } })
     for (const b of generated.buildings) {
       const kind = { apartment: 'room', utility: 'workshop', greenhouse: 'glasshouse', ruin: 'ruin' }[b.type]
-      const draft = { ...buildingDraft(kind, b.x, b.z), width: b.width, depth: b.depth, floors: Math.min(4, b.floors), height: b.height, material: b.material, roofForm: b.roofForm, createdAt: world.year, id: `starter/${key}/layout-${b.id}` }
+      const draft = { ...buildingDraft(kind, b.x, b.z), width: b.width, depth: b.depth, floors: Math.min(MAX_ROOM_FLOORS, b.floors), height: b.height, material: b.material, roofForm: b.roofForm, createdAt: world.year, id: `starter/${key}/layout-${b.id}` }
       if (buildings.some(v => v.id === draft.id) || validateBuilding(model, draft)) continue
       buildings.push(draft); model.buildings.push({ ...draft, authoredId: draft.id })
       const ivy = parcel.plants.find(p => p.kind === 'ivy' && !plants.some(q => q.id === p.id))

@@ -1,9 +1,15 @@
 # Procedural World Building — After Us
 
-[After Us final review — recording sequence, procedural rules and credits](docs/after-us-final-review.md)
-
-
 **Who inherits the places we build?** In After Us, a room casts shade on a planted fern, a roof gives a bird somewhere to rest, and an old wall can change where a berry lands. Build and plant a parcel, then return after five years to inspect the consequences.
+
+## Final submission
+
+The film runs **3:30** at 1920 × 1080 and is silent for live narration.
+
+- [Download the final film (MP4, 40 MB)](https://github.com/wendyyh/Procedural-World-Building/raw/refs/heads/main/After-Us-Final-Review.mp4)
+- [Read the timed narration (3:30)](docs/After-Us-Presentation-Script.txt) for continuous playback, or use the [extended live script (about 5:40)](docs/After-Us-Presentation-Script-Extended.txt) for a presentation with four pauses.
+- [Film chapters, reproducible comparisons, research and credits](docs/after-us-final-review.md)
+- [Run the interactive project locally](#run-locally)
 
 The **garden wall field study** opens from the overview or directly at `#field-study`. Replay one berry flight under two perch conditions. The study includes examples where the wall helps a seed arrive, prevents it from reaching soil, or has no effect. The final review notes document the design references, ecological research and repeatable comparisons.
 
@@ -64,7 +70,7 @@ Routes are URL fragments appended to the running application's address.
 
 ## After Us world
 
-**Build your world** opens the 5 × 5 neighborhood. Choose a parcel and select **Open parcel** to build there. The small **Watch virtual player build** link under the parcel name opens an automatic demonstration in a temporary world. The player picks a site, builds a house, then checks for feeding and resting spots. **Trace decision** shows how it chose the site.
+**Build your world** opens the 5 × 5 neighborhood. Choose a parcel and select **Open parcel** to build there. Select **Watch virtual player build** to open a temporary world paused at its first survey. Under **Trace decision**, switch **House site priority** between **Preserve daylight** and **Near parcel centre** to compare the selected sites. Choose **Next action** to build at the selected site or **Run player** to continue automatically.
 
 - **Parcel placement** checks the whole footprint against protected land, streets, canals, railway corridors, buildings and planted roots. Sow on dry open ground or anchor ivy to a standing wall.
 - **Neighborhood free placement** allows overlapping buildings and planting on existing surfaces. Building footprints still keep protected hills and shorelines open. Ivy can trail on the ground or attach to a standing wall.

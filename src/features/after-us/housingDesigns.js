@@ -1,3 +1,5 @@
+export const MAX_ROOM_FLOORS = 4
+
 export const ROOF_LABELS = {
   flat: 'Flat terrace', gable: 'Pitched', sawtooth: 'Sawtooth', shed: 'Single slope', butterfly: 'Butterfly',
 }
@@ -20,7 +22,7 @@ export function housingShape({ floors, roofForm, material, variant }) {
 // complete repeated storeys. The cap is a design constraint of the studio.
 export function fitStoreys(width, depth, targetArea) {
   const footprint = width * depth
-  const floors = Math.min(4, Math.max(1, Math.ceil(targetArea / footprint)))
+  const floors = Math.min(MAX_ROOM_FLOORS, Math.max(1, Math.ceil(targetArea / footprint)))
   return { footprint, floors, builtArea: footprint * floors }
 }
 

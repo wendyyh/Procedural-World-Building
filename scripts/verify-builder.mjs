@@ -10,7 +10,7 @@ import { compareWallDamage, samplePlantGrowth, roomFootprint, shadeChanges, fern
 import { withStarterNeighborhood, withStarterPlanting, reshapeStarterBuildings } from '../src/features/after-us/starterWorld.js'
 import assert from 'node:assert/strict'
 import { advanceWorld, createDistrict, DEFAULT_WORLD, plantGrowth } from '../src/features/after-us/worldModel.js'
-import { buildingDraft, changeParcel, historyReducer, newPlayerWorld, parsePlayerWorld, removePlacement, validateBuildingSite as validateBuilding, validateSeedSite as validateSeed, validateBuilding as validateFreeBuilding, validateSeed as validateFreeSeed } from '../src/features/after-us/builderModel.js'
+import { buildingDraft, changeParcel, editBuilding, historyReducer, newPlayerWorld, parsePlayerWorld, removePlacement, validateBuildingSite as validateBuilding, validateSeedSite as validateSeed, validateBuilding as validateFreeBuilding, validateSeed as validateFreeSeed } from '../src/features/after-us/builderModel.js'
 
 const key = '0:0'
 const configFor = (world) => ({ ...DEFAULT_WORLD, seed: world.seed, playerBuilt: true, districtEdits: world.districts })
@@ -22,6 +22,12 @@ assert.ok(Object.values(blank.candidates).every((plants) => plants.length === 0)
 assert.ok(advanceWorld(blank, configFor(world), 80).cover.every((v) => v === 0), 'Time alone cannot populate an unplanted parcel')
 
 const room = { ...buildingDraft('room', -4, -4), id: 'room-1', createdAt: 0 }
+assert.equal(editBuilding(room, { floors: 5 }).floors, 4)
+assert.equal(editBuilding(room, { floors: 0 }).floors, 1)
+const legacyRoom = { ...room, floors: 6 }
+assert.equal(editBuilding(legacyRoom, { roofForm: 'gable' }).floors, 6)
+assert.equal(editBuilding(legacyRoom, { floors: 7 }).floors, 6)
+assert.equal(editBuilding(legacyRoom, { floors: 5 }).floors, 5)
 assert.equal(validateBuilding(blank, room), null)
 assert.match(validateBuilding(blank, buildingDraft('room', 11, 0)), /streets/)
 assert.match(validateBuilding(blank, buildingDraft('room', 7, 0)), /canal/)

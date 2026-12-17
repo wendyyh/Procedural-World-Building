@@ -2,7 +2,7 @@ import { gardenNote, planGardenVisit } from './wallGardenModel.js'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { AfterUsBrand } from '../../AfterUsBrand.jsx'
 import { AfterUsScene } from './AfterUsScene.jsx'
-import { changeParcel, EMPTY_PARCEL, removePlacement, validateBuildingSite, validateSeedSite } from './builderModel.js'
+import { changeParcel, editBuilding, EMPTY_PARCEL, removePlacement, validateBuildingSite, validateSeedSite } from './builderModel.js'
 import { wallCondition } from './buildingModel.js'
 import { createBirdHabitat } from './birdModel.js'
 import { createDayClock } from './dayNight.js'
@@ -236,7 +236,7 @@ export function ParcelStudio({ history, dispatch, center, settings, season, save
     else if (room) {
       if (patch.targetArea) patch = { ...patch, floors: fitStoreys(room.width, room.depth, patch.targetArea).floors }
       setHighlight(pinActive ? pin.tiles[0].model : model)
-      edit(p => ({ ...p, buildings: p.buildings.map(b => b.id === room.id ? { ...b, ...patch, customized: true } : b) }))
+      edit(p => ({ ...p, buildings: p.buildings.map(b => b.id === room.id ? editBuilding(b, patch) : b) }))
       setNotice('')
     }
   }

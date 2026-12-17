@@ -1,0 +1,34 @@
+AFTER US  /  Final review  /  Weicong Hong
+现场口播 · 视频从 0:00 连续播放到 3:30。只读英文，中文是换段提示。
+
+0:00–0:30　首页 → 街区
+
+The project I built throughout the semester is After Us. In Berlin, trees grow between the tracks of an old rail yard. In Cloud Gardens, you plant among miniature ruins. I borrowed that scale to ask what happens after we leave. Can one wall change where a bird drops a seed?
+
+0:30–1:00　画出房间 → 屋顶降低
+
+I start with two decisions someone building a house would face. How much ground do I have? How much space do I need? I draw the footprint, and the system works out the floors. Watch the roofline. When I lower the target, one floor disappears. A shorter building also changes where its shadow falls.
+
+1:00–1:26　选中蕨类 → 固定第五年的读数
+
+I plant a fern beside the house. The inspector lets me follow one root. Over five years, growth rises from about six to thirty-three percent. I save year five so I can change the house later and compare that same fern at the same age.
+
+1:26–2:02　选址网格 → 位置改变 → 自动种植
+
+The virtual player needs a site for a cottage. Fourteen sites fit. I opened the panel so you can see why it picks one. First it looks for the spot that adds the least shade. When I give the center priority, the marker moves. The climate stays the same. Now the player finds sunlight for a meadow, waits five years, and checks soil moisture for a birch.
+
+2:02–2:30　墙顶 → 篱笆柱 → 第二张地图
+
+Watch the berry. It lands on brick. I keep the wall standing and change just one thing. Can the bird perch there? Without that perch, the bird carries fruit from the same shrub to a fence post. Leaves appear in year three. On the second map, it chooses the post either way.
+
+2:30–2:56　回到地块 → Bird 01 → 屋顶
+
+Back at my house, Bird One is low on energy. It chooses the roof to rest. I made that decision visible because it brings us back to the opening question. I drew a room for a person. Now it gives a bird somewhere to land.
+
+2:56–3:18　沿实线看鸟，再沿虚线看种子
+
+Karen Holl found more seeds under branch perches, yet seedling counts were similar. That gave me two questions. Follow the solid line. Where does the bird carry the seed? Now follow the dotted line. Can it grow where it lands?
+
+3:18–3:30　片尾
+
+The growth thresholds are design assumptions. I directed After Us with implementation and video support from Codex. Thank you.

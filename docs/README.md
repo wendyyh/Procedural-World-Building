@@ -2,6 +2,8 @@
 
 This notebook records the working systems behind Procedural World Building. Read the [portfolio overview](../README.md) first if you want the short project story; use this index to move between visible studies, implementation decisions, and technical walkthroughs.
 
+For the final submission, start with the [film and narration](../README.md#final-submission) or the [field study results and credits](after-us-final-review.md).
+
 ## Interactive studies
 
 | Study | Visual record | Technical notes |

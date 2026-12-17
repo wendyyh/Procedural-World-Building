@@ -40,11 +40,11 @@ function EnvironmentReadout({ action, entry, config, priority, year, lastChange,
 
 export function VirtualPlayerBuild({ seed, settings, season }) {
   const [world, setWorld] = useState(() => ({ ...newPlayerWorld(), seed }))
-  const [step, setStep] = useState(0), [running, setRunning] = useState(true)
+  const [step, setStep] = useState(0), [running, setRunning] = useState(false)
   const [message, setMessage] = useState('Surveying the starting parcel.')
   const [lastChange, setLastChange] = useState('')
   const [priority, setPriority] = useState('light')
-  const [showRules, setShowRules] = useState(false)
+  const [showRules, setShowRules] = useState(true)
   const [observe, setObserve] = useState(false)
   const [retry, setRetry] = useState(0)
   const [built, setBuilt] = useState([])
@@ -123,7 +123,7 @@ export function VirtualPlayerBuild({ seed, settings, season }) {
       </details>
       {done && built.length>0 && <label>Revisit a building <select value={design.name} onChange={event => setReview(built.find(item => item.design.name === event.target.value))}>
         {built.map(item => <option key={item.design.name}>{item.design.name}</option>)}</select></label>}
-      <div>{!done && <button onClick={() => setRunning(!running)}>{running ? 'Pause player' : 'Resume player'}</button>}
+      <div>{!done && <button onClick={() => setRunning(!running)}>{running ? 'Pause player' : 'Run player'}</button>}
         {!running && !done && <button disabled={!ready || observe} onClick={next}>Next action</button>}
         <button onClick={() => { location.hash = 'world' }}>Back to neighborhood</button></div>
     </aside>

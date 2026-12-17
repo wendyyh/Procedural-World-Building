@@ -1,0 +1,71 @@
+AFTER US  /  Final review  /  Weicong Hong
+现场版 · 视频 3:30 · 四次暂停共约 2:10 · 展示约 5:40
+所有时间都是播放器时间。只读英文。等画面出现再指，不必逐字卡秒。
+
+▶ 0:00–0:11　播放首页；让观众先看清右边的微缩街区
+
+The project I built throughout the semester is After Us. Imagine this neighborhood a few years after the last person leaves. What’s still here?
+
+⏸ 0:11　约 45 秒 · 停在首页模型；讲到最后的问题时，给观众一拍去想
+
+There’s an old rail yard in Berlin called Südgelände. After the trains stopped running, woods and grassland grew among the tracks. You can still walk along the old railway lines through that landscape.
+
+My visual starting point was Cloud Gardens, a game where you plant seeds among discarded objects. I borrowed that miniature view. You can see a whole ruin and still notice one plant. Then I gave the wall a role in the simulation. If a bird carrying a berry stops on that wall, where will the seed land?
+
+▶ 0:11–0:30　恢复播放；进入街区，打开地块
+
+That’s the question behind the title. Who inherits the places we build? In this neighborhood, you draw a room, plant beside it, and come back years later to see who’s using what you built. I’ll start with this parcel.
+
+▶ 0:30–0:53　点两个角；等屋顶降下再停
+
+I draw two corners and ask for thirty-six square meters of floor space. Each floor fits ten and a half, so the building needs four floors. Watch the roofline when I ask for twenty-four. It drops by one floor.
+
+⏸ 0:53　约 25 秒 · 指建筑底部，再指屋顶
+
+I chose two things someone planning a house would know. How much ground do I have? How much floor space do I need? I kept the camera still so you could see the consequence. The house occupies the same patch of ground. Changing its height can change the light reaching a nearby root.
+
+▶ 0:53–1:00　恢复播放；打开风化读数
+
+As time passes, material and exposure determine how these walls weather.
+
+▶ 1:00–1:26　种下蕨类 → 推进五年 → Pin
+
+I wanted a player to be able to ask, “What happened to the fern I planted?” So the inspector follows one root. Over five years, its growth rises from about six to thirty-three percent. I pin year five so I can change the house later and compare that same fern at the same age.
+
+▶ 1:26–1:40　看选址网格；切到 Near parcel centre
+
+The virtual player needs a site for a cottage. Fourteen of these eighty-one sites fit. Watch the marker when I change the priority.
+
+⏸ 1:40　约 25 秒 · 左边指候选地块数，右边指 Selected site
+
+If I only showed the finished cottage, you’d never know why it was there. Both rules have the same fourteen sites to choose from. One favors the site that adds the least shade. The other favors the shortest distance to the center. Opening the panel makes that choice visible.
+
+▶ 1:40–2:02　恢复播放；Resume → 草地 → 桦树
+
+Now I let it run. It finds a bright spot for a meadow, waits five years, then checks what the habitat still needs. For a birch, moisture and spacing matter. You can follow each choice in the same panel.
+
+▶ 2:02–2:14　先看墙顶，再看篱笆柱；表格显示两种结果
+
+Follow the berry. First it lands on brick. When I turn off the wall perch, the same shrub feeds a trip to a fence post.
+
+⏸ 2:14　约 35 秒 · 指右侧表格的 No germination 和 First leaves in year 3
+
+I kept the wall standing. Removing it would also remove the brick where a seed can land. All I changed was whether the bird could perch there.
+
+That choice came from Karen Holl’s research. In her pasture study, more seeds arrived under branch perches, yet seedling counts were similar. That’s why my model checks twice. First, where did the bird take the berry? Then, can a seed grow where it landed?
+
+▶ 2:14–2:30　恢复播放；换到 wetland-9
+
+Beside this post, leaves appear in year three. On the next map, the bird prefers the post either way. I included that example because the same rule can also leave the outcome unchanged.
+
+▶ 2:30–2:56　回到亲手搭的房子；点 Bird 01，看它的目标
+
+Back at the house I drew, the meadow has grown. I’ll select Bird One. Its energy fell below forty percent, so it looks for somewhere to rest. The roof still has enough support to be a perch. That’s why I wanted the bird’s decision on screen. You can see what this house offers another species.
+
+▶ 2:56–3:18　让飞行回放跑完；指种子的落点
+
+In this replay, the solid line follows the bird. The dotted line follows the seed. This is why I chose a miniature. In one view, you can see the whole ruin and the few inches that decide where the next plant grows.
+
+▶ 3:18–3:30　片尾署名
+
+The growth thresholds are design assumptions. I directed the project with implementation and video support from Codex. Thank you.

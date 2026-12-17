@@ -3,7 +3,7 @@ import { Canvas, useThree } from '@react-three/fiber'
 import { BoxInstances, TubeInstances } from './AfterUsScene.jsx'
 import { ArchitectureSurfaces } from './ArchitectureSurfaces.jsx'
 import { BUILD_STAGES, ROOF_LABELS, VIEWER_DEFAULTS, buildViewerSample, createBuildingVariants, describeVariant, partsThroughStage } from './buildingViewerModel.js'
-import { housingDesigns } from './housingDesigns.js'
+import { MAX_ROOM_FLOORS, housingDesigns } from './housingDesigns.js'
 import './building-viewer.css'
 
 const RENDER_CONFIG = { sunlight: .7, season: 'summer' }
@@ -72,7 +72,7 @@ export function BuildingViewer({ initial, onApply, onClose = () => { window.loca
     <section className="bv-breakdown" aria-label="Building generation steps">
       <div className="bv-section-heading"><div><p className="bv-eyebrow">SELECTED / VARIANT {String(selected + 1).padStart(2, '0')}</p><h2>Footprint → floors → facade bays → roof</h2></div><label className="bv-highlight"><input type="checkbox" checked={highlight} onChange={e => setHighlight(e.target.checked)} /> Highlight added parts</label></div>
       <div className="bv-editor" aria-label="Building parameters">
-        {[['width', 'Width', 3, 8, .5], ['depth', 'Depth', 3, 7, .5], ['floors', 'Floors', 1, 4, 1]].map(([key, label, min, max, step]) => <label key={key}>{label} <strong>{p[key]}</strong><input aria-label={`Building ${label.toLowerCase()}`} type="range" min={min} max={max} step={step} value={p[key]} onChange={e => update(key, Number(e.target.value))} /></label>)}
+        {[['width', 'Width', 3, 8, .5], ['depth', 'Depth', 3, 7, .5], ['floors', 'Floors', 1, MAX_ROOM_FLOORS, 1]].map(([key, label, min, max, step]) => <label key={key}>{label} <strong>{p[key]}</strong><input aria-label={`Building ${label.toLowerCase()}`} type="range" min={min} max={max} step={step} value={p[key]} onChange={e => update(key, Number(e.target.value))} /></label>)}
         <label>Roof<select value={p.roofForm} onChange={e => update('roofForm', e.target.value)}>{Object.entries(ROOF_LABELS).map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select></label>
         <label>Material<select value={p.material} onChange={e => update('material', e.target.value)}><option value="brick">Brick & plaster</option><option value="concrete">Concrete</option></select></label>
         <button type="button" onClick={() => setVariants(items => { const defaults = createBuildingVariants(appliedSeed, mode, base); return mode === 'seeds' ? defaults : items.map((item, i) => i === selected ? defaults[i] : item) })}>{mode === 'seeds' ? 'Reset shared parameters' : 'Reset selected'}</button>
