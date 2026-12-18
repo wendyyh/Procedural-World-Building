@@ -1,6 +1,6 @@
 # How After Us took shape
 
-After Us began with an orbitable scene and ended with a question a visitor can test: can a wall change where a bird drops a seed, and whether that seed grows? The examples below trace the design decisions through the project history.
+After Us began with an orbitable scene and ended with a question a visitor can test: can a wall change where a bird drops a seed, and whether that seed grows? The nine studies below explain the techniques. For the changes between versions, follow the [design iteration record](design-iterations.md), from the first terrain mesh to the playable parcel, bird inspector and garden wall comparison.
 
 ## Nine experiments behind After Us
 
