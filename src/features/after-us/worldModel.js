@@ -299,7 +299,17 @@ export function worldStats(model, snapshot, config) {
     if (snapshot.cover[i] > 0.2 && ((i % GRID < GRID - 1 && snapshot.cover[i + 1] > 0.2) || (i + GRID < snapshot.cover.length && snapshot.cover[i + GRID] > 0.2))) connected += 1
   }
   const structures = snapshot.structures || []
-  return { coverage: Math.round(total / Math.max(1, suitable) * 100), facades: Math.round(snapshot.climbers.reduce((sum, b) => sum + b.value, 0) / Math.max(1, snapshot.climbers.length) * 100), connected: Math.round(connected / Math.max(1, suitable) * 100), moisture: Math.round(wet / Math.max(1, suitable) * 100), buildings: model.buildings.length, integrity: Math.round(structures.reduce((sum, b) => sum + b.integrity, 0) / Math.max(1, structures.length) * 100), fallen: structures.reduce((sum, b) => sum + b.fallen, 0) }
+  const meanPercent = (sum, count) => count ? Math.round(100 * sum / count) : null
+  return {
+    eligibleCells: suitable,
+    coverage: meanPercent(total, suitable),
+    facades: meanPercent(snapshot.climbers.reduce((sum, b) => sum + b.value, 0), snapshot.climbers.length),
+    connected: meanPercent(connected, suitable),
+    moisture: meanPercent(wet, suitable),
+    buildings: model.buildings.length,
+    integrity: meanPercent(structures.reduce((sum, b) => sum + b.integrity, 0), structures.length),
+    fallen: structures.reduce((sum, b) => sum + b.fallen, 0),
+  }
 }
 
 export { nearbyTiles as requestedDistricts } from './districtBounds.js'

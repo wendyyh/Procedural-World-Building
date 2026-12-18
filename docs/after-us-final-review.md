@@ -47,7 +47,7 @@ In the live study, switch wall access to keep the previous flight in view as a d
 ## Two comparisons captured in the running game
 
 - **Change only the floor-area target.** On a 3.5 × 3 m footprint, 36 m² produced four floors and a height of 7.80 m. Reducing the target to 24 m² produced three floors and a height of 5.85 m. The building keeps whole floors, so the resulting total area can exceed the target.
-- **Change only the automatic player's priority.** From the neighborhood, select **Watch virtual player build**. The first survey opens paused with **Trace decision** expanded. Change **House site priority** to compare the two locations, then choose **Next action** for one step or **Run player** for the rest of the tour. On the first stop of seed `after-us-city`, 14 of 81 sampled sites could fit the house. Preserve daylight selected (2, 0). Near parcel centre selected (0, 0). Both choices used the same eligible sites. The scores use different units, so compare the selected locations and shadows.
+- **Change only the automatic player's priority.** From the neighborhood, select **Watch virtual player build**. The first survey opens paused. Open **Trace decision** to inspect the candidate sites. Change **House site priority** to compare the two locations, then choose **Next action** for one step or **Run player** for the rest of the tour. On the first stop of seed `after-us-city`, 14 of 81 sampled sites could fit the house. Preserve daylight selected (2, 0). Near parcel centre selected (0, 0). Both choices used the same eligible sites. The scores use different units, so compare the selected locations and shadows.
 
 ## What the runtime computes
 

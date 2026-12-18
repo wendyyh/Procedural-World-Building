@@ -9,6 +9,7 @@ import { createDayClock } from './dayNight.js'
 import { ivyPlacement } from './ivyWall.js'
 import { KitIcon } from './KitIcon.jsx'
 import { compareWallDamage, samplePlantGrowth, fernOutcome, fernSites, roomFootprint, shadeChanges } from './parcelTools.js'
+import { plantVigor } from './plantHabitat.js'
 import { SEEDS } from './plantedEcology.js'
 import { advanceWorld, cellAt, CHUNK_SIZE, createDistrict, DEFAULT_WORLD, districtKey, habitat } from './worldModel.js'
 import { ROOF_LABELS, fitStoreys, frontBayCount, housingDesigns, housingShape } from './housingDesigns.js'
@@ -20,9 +21,9 @@ const tools = [['room', 'Draw room'], ['fern', 'Woodland fern'], ['ivy', 'Climbi
 const emptyCells = []
 const guideKey = 'after-us.parcel-guide.v1'
 const guideSteps = {
-  room: ['1/3 · Draw a room', 'Choose Draw room and tap two corners on open ground to set its footprint.'],
+  room: ['1/3 · Draw a room', 'Tap two corners on level ground to build a room. Birds can rest on its roof.'],
   meadow: ['2/3 · Plant a meadow', 'Choose Wild meadow and tap sunny ground beside the room. A mature meadow feeds birds.'],
-  grow: ['3/3 · Let it grow', 'Choose Watch five years to see how the meadow grows in this spot.'],
+  grow: ['3/3 · Let it grow', 'Choose Advance parcel 5 years to see how the meadow grows in this spot.'],
   done: ['Your first habitat', 'Open Birdwatching to look for visitors.'],
 }
 
@@ -45,14 +46,14 @@ export function ParcelStudio({ history, dispatch, center, settings, season, save
   const garden = world.wallGarden && key === '0:0'
   const clock = useGardenClock(world.year, year => dispatch({ type: 'edit', update: w => ({ ...w, year, gardenVisit: visit }) }))
   const liveParcel = world.districts[key] ?? EMPTY_PARCEL
-  const [guide, setGuide] = useState(() => garden ? null : initialGuide(liveParcel, world.year))
+  const [guide, setGuide] = useState(() => initialGuide(liveParcel, world.year))
   const guideRoom = guide && liveParcel.buildings.find(b => b.id === guide.roomId)
   const guideMeadow = guide && liveParcel.plants.find(p => p.id === guide.meadowId)
   const guideStep = !guideRoom ? 'room' : !guideMeadow ? 'meadow' : world.year <= guideMeadow.plantedAt ? 'grow' : 'done'
   useEffect(() => { if (guide && guideStep === 'done') rememberGuide() }, [guide, guideStep])
   const focus = useMemo(() => ({ x: cx * CHUNK_SIZE, z: cz * CHUNK_SIZE }), [cx, cz])
   const dayClock = useRef(createDayClock(15))
-  const [tool, setTool] = useState(garden ? 'select' : 'room')
+  const [tool, setTool] = useState(() => guide ? (guideRoom ? guideMeadow ? 'select' : 'meadow' : 'room') : liveParcel.buildings.length || liveParcel.plants.length ? 'select' : 'room')
   const [shape, setShape] = useState({ targetArea: 36, floors: 1, roofForm: 'flat', material: 'brick' })
   const [anchor, setAnchor] = useState(null), gesture = useRef(null)
   const [hover, setHover] = useState(null), [selected, setSelected] = useState(null)
@@ -209,7 +210,7 @@ export function ParcelStudio({ history, dispatch, center, settings, season, save
     choose('select')
     setSelected(building.id)
     setHighlight(model)
-    setNotice(guide ? 'Room built.' : 'Room built. Watch five years to see the walls weather.')
+    setNotice(guide ? 'Room built.' : 'Room built. Advance parcel 5 years to see the walls weather.')
   }
   function action(point) {
     if (locked) return
@@ -229,7 +230,7 @@ export function ParcelStudio({ history, dispatch, center, settings, season, save
     if (guide && !guideMeadow && !relocating && kind === 'meadow') setGuide({ ...guide, meadowId: seed.id })
     choose('select')
     setSelected(seed.id)
-    setNotice(relocating ? 'Seed moved. Its age and identity are preserved.' : 'Seed planted. Watch five years to see it spread.')
+    setNotice(relocating ? 'Seed moved. Its age and identity are preserved.' : 'Seed planted. Advance parcel 5 years to see it spread.')
   }
   function changeShape(patch) {
     if (mode === 'build') setShape(current => ({ ...current, ...patch }))
@@ -250,16 +251,18 @@ export function ParcelStudio({ history, dispatch, center, settings, season, save
   const growth = plant && samplePlantGrowth(shown, shownConfig, plant)
   const condition = visibleRoom && wallCondition(visibleRoom, visibleTiles[0].snapshot.structures.find(s => s.id === visibleRoom.id))
   const site = hover && planting && habitat(model, cellAt(hover.x, hover.z), config)
+  const fernCell = showFernSites && hover && !invalid ? cellAt(hover.x, hover.z) : null
+  const fernVigor = fernCell !== null ? plantVigor({ species: 'fern', siteLight: plantModel.light[fernCell], siteMoisture: plantModel.moisture[fernCell] }, config) : null
   let hint = notice || (pinActive && room ? 'Switch between Pinned and Current to compare the two layouts.' : 'Select a room or seed to edit it.')
   if (drawing) hint = anchor ? 'Choose the opposite corner to finish.' : 'Drag on open ground, or tap two corners to draw a room.'
-  if (mode === 'plant') hint = { ivy: 'Choose a wall for the ivy to climb.', fern: 'Plant on open ground. Ferns favor damp shade.', meadow: 'Plant on open ground. A mature meadow feeds visiting birds.', birch: 'Leave room for the birch. Birds perch in its grown branches.' }[kind]
-  if (drawing || mode === 'plant') hint = invalid || notice || hint
+  if (mode === 'plant') hint = { ivy: 'Choose a wall for the ivy to climb.', fern: 'Colored samples show available ground. Ferns favor damp shade.', meadow: 'Plant on open ground. A mature meadow feeds visiting birds.', birch: 'Leave room for the birch. Birds perch in its grown branches.' }[kind]
+  if (drawing || mode === 'plant') hint = invalid ? 'Unavailable · ' + invalid : notice || hint
   if (comparing) hint = 'Showing the parcel before your last change.'
   if (viewingPin) hint = 'Pinned building layout. Switch to Current to edit.'
   if (growing) hint = 'Watching the parcel grow…'
   if (birdwatching && !growing) hint = ''
   let guideHint = guideSteps[guideStep][1]
-  if (guideStep === 'grow' && pinActive) guideHint = 'Unpin your fern, then choose Watch five years.'
+  if (guideStep === 'grow' && pinActive) guideHint = 'Unpin your fern, then choose Advance parcel 5 years.'
   if (guideComplete) {
     guideHint = birdwatching ? habitatNote : [habitatNote, guideHint].join(' ')
     if (!watchingAvailable) guideHint = 'Return to the current view to open Birdwatching.'
@@ -273,16 +276,16 @@ export function ParcelStudio({ history, dispatch, center, settings, season, save
   return <main className="parcel-studio">
     <header className="parcel-header">
       <div className="parcel-identity"><a href="#overview" aria-label="After Us overview"><AfterUsBrand /></a><h1>{model.name}</h1></div>
-      <div className="parcel-location"><span>Parcel {cx}, {cz}</span><button className={guideComplete && !birdwatching ? 'guide-target' : undefined} aria-expanded={birdwatching} disabled={!watchingAvailable} onClick={() => birdwatching ? setBirdwatching(false) : openBirdwatching()}>Birdwatching</button><button onClick={onWatchGarden} disabled={comparing || viewingPin}>Watch the garden wall</button><button onClick={onClose}>Neighborhood ↗</button></div>
+      <div className="parcel-location"><span>Parcel {cx}, {cz}</span><button className={guideComplete && !birdwatching ? 'guide-target' : undefined} aria-expanded={birdwatching} disabled={!watchingAvailable} onClick={() => birdwatching ? setBirdwatching(false) : openBirdwatching()}>Birdwatching</button><button onClick={onWatchGarden} disabled={comparing || viewingPin}>Replay garden visit</button><button onClick={onClose}>Neighborhood ↗</button></div>
     </header>
     <section className="parcel-stage" aria-label="Interactive parcel" onPointerLeave={() => { setHover(null); if (gesture.current) cancelOutline() }}>
       <AfterUsScene onSeedDrop={locked?undefined:visit=>dispatch({type:'seedDrop',visit})} deposits={displayed.birdSeeds} gardenVisit={visit} gardenTime={clock.running ? clock.time : visibleTiles[0].snapshot.year} parcelView tiles={visibleTiles} config={config} overlay="natural" focus={focus} dayClock={dayClock} editor={editor} />
       <div className="parcel-year"><span>Year</span><b>{String(year).padStart(2, '0')}</b>{(comparing || viewingPin) && <small>{viewingPin ? 'Pinned' : 'Before'}</small>}</div>
       {field.length > 0 && <div className="shade-key">{showFernSites
-        ? <><i className="fern-scale" /> Fern growth · low to high</>
+        ? <><i className="fern-scale" /> Fern sites · ochre: lower vigor · green: higher</>
         : <><i /> More shade{field.some(c => c.difference < 0) && ' · Gold = more light'}</>}</div>}
     </section>
-    {garden && <aside className="parcel-guide"><strong>Field notes</strong><span>{gardenNote(clock.running ? clock.time : visibleTiles[0].snapshot.year, visit)}</span><a href="#field-study">Compare wall perches ↗</a></aside>}
+    {garden && !guide && <aside className="parcel-guide"><strong>Field notes</strong><span>{gardenNote(clock.running ? clock.time : visibleTiles[0].snapshot.year, visit)}</span><a href="#field-study">Compare wall perches ↗</a></aside>}
     {guide && <aside className="parcel-guide" aria-label="Quick guide">
       <div role="status">
         <strong>{guideSteps[guideStep][0]}</strong>
@@ -303,13 +306,13 @@ export function ParcelStudio({ history, dispatch, center, settings, season, save
             setHighlight(null)
             if (garden) clock.start()
             else setGrowthYear(world.year)
-          }}>Watch five years ▸</button>
+          }}>Advance parcel 5 years ▸</button>
           <button disabled={!canCompare || growing || pinActive} aria-pressed={Boolean(comparing)} onClick={() => { cancelOutline(); setBirdwatching(false); setHighlight(null); setShowBefore(!comparing) }}>{comparing ? 'Show after' : 'Show before'}</button>
         </div>
       </div>
       <div className="parcel-settings">
       {(drawing || planting) && <p className="parcel-rule-readout">Parcel placement · Keep streets, tracks and roots clear. Build on level lots, sow on dry open ground, and attach ivy to a standing wall.</p>}
-      {shapeInputs && <div className="parcel-options">
+      {shapeInputs && <details className="parcel-rule-detail"><summary>Room settings · {shapeInputs.targetArea ? shapeInputs.targetArea + ' m² target' : shapeInputs.floors + (shapeInputs.floors === 1 ? ' floor' : ' floors')} · {shapeInputs.roofForm} roof</summary><div className="parcel-options">
         <label>Housing preset <select disabled={locked} value={shapeInputs.targetArea ? '' : housingDesigns.find(design => Object.entries(housingShape(design)).every(([key, value]) => (shapeInputs[key] ?? (key === 'variant' ? 'terrace' : undefined)) === value))?.name ?? ''}
           onChange={e => changeShape({ ...housingShape(housingDesigns.find(design => design.name === e.target.value)), targetArea: null })}>
           <option disabled value="">Custom</option>{housingDesigns.map(design => <option key={design.name}>{design.name}</option>)}
@@ -330,8 +333,8 @@ export function ParcelStudio({ history, dispatch, center, settings, season, save
           <option value="brick">Brick & plaster</option><option value="concrete">Concrete</option>{shapeInputs.material === 'steel' && <option value="steel">Steel</option>}
         </select></label>
         {(ghost || room) && <span>{(ghost || room).width} × {(ghost || room).depth} m</span>}
-        {anchor && <button onClick={cancelOutline}>Cancel outline</button>}
-      </div>}
+      </div></details>}
+      {anchor && <button onClick={cancelOutline}>Cancel outline</button>}
       {measuredRoom && <div className="parcel-rule-readout">
         <strong>{measuredRoom.targetArea ? 'Floor area rule' : 'Drawn footprint'}</strong>
         {measuredRoom.targetArea ? <span>{measuredRoom.targetArea} m² target ÷ {measuredRoom.width * measuredRoom.depth} m² footprint → {measuredRoom.floors} floors
@@ -369,10 +372,11 @@ export function ParcelStudio({ history, dispatch, center, settings, season, save
         <small>Both growth readings use this fern at year {pin.year}.</small>
       </div>}
       <div className="parcel-feedback" role="status">{hint}
-        {site && !invalid && <span> · Light {Math.round(site.light * 100)}% · Moisture {Math.round(site.wetness * 100)}%</span>}
+        {fernVigor !== null && <span> · Site vigor {Math.round(100 * fernVigor)}%</span>}
+        {site && !invalid && <span> · Ready to plant · Light {Math.round(site.light * 100)}% · Moisture {Math.round(site.wetness * 100)}%</span>}
       </div>
       </div>
-      <footer><span>{saveStatus}</span><span className="parcel-camera-tip">Right-drag to orbit · Scroll to zoom</span><div>{!guide && <button disabled={growing} onClick={() => { choose('room'); setGuide({}) }}>Quick guide</button>}<button disabled={growing || !history.past.length} onClick={() => travel('undo')}>Undo</button><button disabled={growing || !history.future.length} onClick={() => travel('redo')}>Redo</button></div></footer>
+      <footer><span>{saveStatus}</span><span className="parcel-camera-tip">Right-drag to orbit · Scroll to zoom</span><span className="parcel-touch-tip">Two fingers to orbit and zoom</span><div>{!guide && <button disabled={growing} onClick={() => { choose('room'); setGuide({}) }}>Quick guide</button>}<button disabled={growing || !history.past.length} onClick={() => travel('undo')}>Undo</button><button disabled={growing || !history.future.length} onClick={() => travel('redo')}>Redo</button></div></footer>
     </section>
   </main>
 }

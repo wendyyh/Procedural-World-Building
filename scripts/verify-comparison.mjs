@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { compareParcel, COMPARISON_PARAMETERS } from '../src/features/after-us/comparisonModel.js'
-import { createDistrict, DEFAULT_WORLD } from '../src/features/after-us/worldModel.js'
+import { cellAt, habitat, plantGrowth, createDistrict, DEFAULT_WORLD } from '../src/features/after-us/worldModel.js'
 import { newPlayerWorld } from '../src/features/after-us/builderModel.js'
 import { withStarterNeighborhood, withStarterPlanting } from '../src/features/after-us/starterWorld.js'
 
@@ -30,3 +30,25 @@ const { b } = compareParcel(empty, config, 0, 'waterLevel', 1)
 assert.equal(b.capacity, 0)
 assert.equal(b.stats.coverage, 0)
 console.log('Comparison verified: isolated input, fixed geometry and condition, deterministic results, habitat metrics, empty parcel.')
+
+const { a: wetA, b: dryB } = dry
+const root = model.candidates.shrubs.find(p => p.sourceId === wetA.probe.fernId && p.distance === 0)
+assert.ok(root)
+assert.equal(dryB.probe.fernId, root.sourceId)
+for (const side of [wetA, dryB]) {
+  const snapshot = side.tiles[0].snapshot
+  assert.deepEqual([side.probe.x, side.probe.z], [root.x, root.z])
+  assert.deepEqual(side.probe.field, habitat(model, cellAt(root.x, root.z), side.config, snapshot.environment))
+  assert.equal(side.probe.growth, plantGrowth(root, 'shrubs', snapshot, side.config))
+}
+assert.ok(wetA.probe.field.wetness > dryB.probe.field.wetness)
+assert.ok(wetA.probe.growth > dryB.probe.growth)
+assert.equal(wetA.stats.coverage, dryB.stats.coverage)
+assert.equal(b.probe.fernId, null)
+assert.equal(b.probe.growth, null)
+assert.equal(b.stats.integrity, null)
+assert.equal(b.stats.facades, null)
+const flooded = { ...empty, heights: new Float32Array(empty.heights.length).fill(-3) }
+const underwater = compareParcel(flooded, config, 5, 'waterLevel', 1).b.stats
+assert.equal(underwater.eligibleCells, 0)
+assert.equal(underwater.coverage, null)

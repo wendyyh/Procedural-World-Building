@@ -53,12 +53,23 @@ export function withStarterPlanting(world) {
   return { ...world, districts, starterPlanting: 1 }
 }
 
+function replaceableStarters(parcel) {
+  const hosts = new Set(parcel.plants.filter(p => p.kind === 'ivy' && !p.id.startsWith('starter-plant/')).map(p => p.buildingId))
+  return parcel.buildings.filter(b => b.id.startsWith('starter/') && !b.customized && !hosts.has(b.id))
+}
+
+export function hasStarterLayout(world) {
+  return Object.values(world.districts).some(parcel => replaceableStarters(parcel).length > 0)
+}
+
 export function reshapeStarterBuildings(world, settings) {
+  let changed = false
   const districts = { ...world.districts }
   for (const [key, parcel] of Object.entries(districts)) {
     const [x, z] = key.split(':').map(Number)
-    const protectedIds = new Set(parcel.plants.filter(p => p.kind === 'ivy' && !p.id.startsWith('starter-plant/')).map(p => p.buildingId))
-    const buildings = parcel.buildings.filter(b => !b.id.startsWith('starter/') || b.customized || protectedIds.has(b.id))
+    const replaceable = replaceableStarters(parcel)
+    if (!replaceable.length) continue
+    const buildings = parcel.buildings.filter(b => !replaceable.includes(b))
     const plants = parcel.plants.filter(p => !p.buildingId || buildings.some(b => b.id === p.buildingId))
     const generated = createDistrict(world.seed, x, z, { ...DEFAULT_WORLD, ...settings })
     const model = createDistrict(world.seed, x, z, { ...DEFAULT_WORLD, playerBuilt: true, districtEdits: { [key]: { buildings, plants } } })
@@ -70,7 +81,9 @@ export function reshapeStarterBuildings(world, settings) {
       const ivy = parcel.plants.find(p => p.kind === 'ivy' && !plants.some(q => q.id === p.id))
       if (ivy) plants.push({ ...ivy, buildingId: draft.id, x: draft.x, z: draft.z + draft.depth / 2 + .3 })
     }
-    districts[key] = { buildings, plants }
+    if (JSON.stringify([buildings, plants]) === JSON.stringify([parcel.buildings, parcel.plants])) continue
+    changed = true
+    districts[key] = { ...parcel, buildings, plants }
   }
-  return { ...world, districts }
+  return changed ? { ...world, districts } : world
 }

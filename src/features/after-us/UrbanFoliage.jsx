@@ -32,6 +32,8 @@ function PlantBatch({ plants, species, snapshot, config, detailed, animation }) 
   const geometry = useMemo(() => foliageAsset(species, detailed), [species, detailed])
   const colors = useMemo(() => plants.map((plant) => seasonalFoliage(foliageColor(species, plant.variation, config.humidity), config.season, plant.variation, species)), [plants, species, config.humidity, config.season])
   const apply = useCallback((current) => {
+    // Bind instance colors before the first draw, even when nothing has emerged yet.
+    if (!ref.current.instanceColor && colors.length) ref.current.setColorAt(0, colors[0])
     let visible = 0
     plants.forEach((plant, i) => {
       const growth = plantGrowth(plant, plant.type, current, config)
@@ -86,6 +88,7 @@ function TreeBatch({ plants, species, snapshot, config, detailed, animation, siz
   const geometry = useMemo(() => foliageAsset(species, detailed), [species, detailed])
   const colors = useMemo(() => plants.map((plant) => seasonalFoliage(foliageColor(species, plant.variation, config.humidity), config.season, plant.variation, species)), [plants, species, config.humidity, config.season])
   const apply = useCallback((current) => {
+    if (!crowns.current.instanceColor && colors.length) crowns.current.setColorAt(0, colors[0])
     let visible = 0
     plants.forEach((plant, i) => {
       const growth = plantGrowth(plant, 'trees', current, config)
@@ -112,6 +115,7 @@ function Flowers({ plants, snapshot, config, animation }) {
   const flowers = useRef(), stems = useRef(), dummy = useMemo(() => new Object3D(), [])
   const colors = useMemo(() => plants.map(plant => new Color(plant.flowerColor || '#d3c9aa')), [plants])
   const apply = useCallback((current) => {
+    if (!flowers.current.instanceColor && colors.length) flowers.current.setColorAt(0, colors[0])
     let visible = 0
     plants.forEach((plant, i) => {
       const growth = plantGrowth(plant, 'flowers', current, config), reveal = clamp((growth - 0.12) / 0.2) * SEASONS[seasonName(config.season)].bloom

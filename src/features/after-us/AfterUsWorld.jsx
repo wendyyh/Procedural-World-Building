@@ -13,7 +13,7 @@ import { createDayClock, readDayClock } from './dayNight.js'
 import { waterHeight, CHUNK_SIZE, DEFAULT_WORLD, districtKey } from './worldModel.js'
 import { useDistrictStream } from './useDistrictStream.js'
 import { BUILD_KIT, EMPTY_PARCEL, SAVE_KEY, buildingDraft, changeParcel, editBuilding, historyReducer, newPlayerWorld, parsePlayerWorld, removePlacement, validateBuilding, validateSeed } from './builderModel.js'
-import { withStarterNeighborhood, withStarterPlanting, reshapeStarterBuildings } from './starterWorld.js'
+import { withStarterNeighborhood, withStarterPlanting, reshapeStarterBuildings, hasStarterLayout } from './starterWorld.js'
 import { SEEDS } from './plantedEcology.js'
 import { wallCondition } from './buildingModel.js'
 import { ivyPlacement } from './ivyWall.js'
@@ -79,11 +79,11 @@ export function AfterUsWorld({ view }) {
     settings={settings} season={season} saveStatus={saveStatus} onWatchGarden={() => { location.hash = 'garden-visit' }}
     onClose={() => { setReturnPoint(studio.map(boundCoordinate)); location.hash = 'world' }} />
   return <Neighborhood history={history} dispatch={dispatch} season={season} setSeason={setSeason}
-    settings={settings} setSettings={setSettings} rememberParcel={setReturnPoint}
+    settings={settings} setSettings={setSettings} homeParcel={studio} rememberParcel={setReturnPoint}
     openStudio={coords => { setStudio(coords); location.hash = 'parcel' }} returnPoint={returnPoint} saveStatus={saveStatus} />
 }
 
-function Neighborhood({ history, dispatch, settings, setSettings, season, setSeason, openStudio, returnPoint, saveStatus, rememberParcel }) {
+function Neighborhood({ history, dispatch, settings, setSettings, season, setSeason, openStudio, returnPoint, saveStatus, rememberParcel, homeParcel }) {
   const world = history.present
   const [frameReady,setFrameReady]=useState(false)
   const [flight,setFlight]=useState(()=>['dispersal','seam'].includes(flightMode))
@@ -107,6 +107,7 @@ function Neighborhood({ history, dispatch, settings, setSettings, season, setSea
   const dayClock = useRef(createDayClock(14))
   const center = useMemo(() => ({ x: Math.round(focus.x / CHUNK_SIZE), z: Math.round(focus.z / CHUNK_SIZE) }), [focus.x, focus.z])
   const key = districtKey(center.x, center.z), parcel = world.districts[key] ?? EMPTY_PARCEL
+  const [destination, setDestination] = useState('')
   const [picked,setPicked]=useState(null)
   const selectedParcel=picked ?? [center.x,center.z]
   const enterSelected=()=>openStudio(selectedParcel)
@@ -115,7 +116,7 @@ function Neighborhood({ history, dispatch, settings, setSettings, season, setSea
   const sceneConfig = useMemo(() => ({ ...config, season, neighborhoodRemnants:true, wallGarden: world.wallGarden }), [config, season, world.wallGarden])
   const stream = useDistrictStream(config, year, center,!flight), model = stream.active?.model
   const stops=useMemo(()=>{
-    if(stream.pending)return []
+    if(stream.tiles.length !== 25)return []
     const stops=[]
     for(const [label,accept,score] of [
       ['Western high ground',(x,z)=>x< -28 && z<0,h=>h],
@@ -133,7 +134,7 @@ function Neighborhood({ history, dispatch, settings, setSettings, season, setSea
       if(best)stops.push({label,...best})
     }
     return stops
-  },[stream.tiles,stream.pending,config])
+  },[stream.tiles,config])
   const selectedBuilding = parcel.buildings.find((b) => b.id === selectedId), selectedPlant = parcel.plants.find((p) => p.id === selectedId)
   const draftAt = point => {
     const draft = buildingDraft(buildKind, point.x, point.z, turned)
@@ -227,8 +228,15 @@ function Neighborhood({ history, dispatch, settings, setSettings, season, setSea
     const source = model && selectedBuilding?.type === 'apartment' ? selectedBuilding : null
     setBuildingViewer({ initial: source ? { seed: `${world.seed}/${model.cx}/${model.cz}`, parameters: { width: source.width, depth: source.depth, floors: source.floors, roofForm: source.roofForm, material: source.material, variant: source.variant, identity: source.id } } : undefined })
   }
+  function applyStarterLayout(values) {
+    const next = reshapeStarterBuildings(world, values)
+    if (next === world) return 'The starter layout is already in this configuration.'
+    edit(current => ({ ...current, districts: next.districts }))
+    setSettings(current => ({ ...current, ...values }))
+    return 'Starter layout updated. Undo restores the previous layout.'
+  }
   const openComparison = () => {
-    if (stream.pending || !stream.active) return
+    if (stream.pending || stream.active?.signature !== streamSignature) return
     setPlaying(false)
     setComparison({ config: structuredClone(sceneConfig), model: stream.active.model, year, hour: readDayClock(dayClock.current, performance.now()) })
   }
@@ -254,29 +262,31 @@ function Neighborhood({ history, dispatch, settings, setSettings, season, setSea
         <section className={`after-stage builder-stage tool-${mode}`} aria-label="Build and plant your world" aria-busy={stream.pending || !frameReady} data-district-x={center.x} data-district-z={center.z} onPointerLeave={() => setHover(null)}>
           {stream.tiles.length===25 && <AfterUsScene inputReady={frameReady} onReady={setFrameReady} deposits={world.birdSeeds} onSeedDrop={previewYear===null ? visit=>dispatch({type:"seedDrop",visit}) : undefined} gardenVisit={world.gardenVisit} tiles={stream.tiles} config={sceneConfig} overlay={overlay} focus={focus} onFocus={onFocus} cameraRevision={cameraRevision} jump={jump} dayClock={dayClock} editor={editor} debug={debug} />}
           <div className="builder-parcel-label">
-            <span>NEIGHBORHOOD · 5 × 5 PARCELS</span>
+            <span><a className="world-overview-link" href="#overview">Overview</a> / 5 × 5 · {previewYear === null ? 'Year' : 'Preview year'} {year}</span>
             <strong>{(picked ? stream.tiles.find(t=>t.model.key===picked.join(':'))?.model : model)?.name ?? 'Reading parcel…'}</strong>
-            <small>{selectedParcel.join(', ')}</small>
+            <small>Viewing {center.x}, {center.z}{picked && picked.join(':') !== key && ' · Selected ' + picked.join(', ')}</small>
+            {world.wallGarden && <a className="neighborhood-demo" href="#garden-visit">Watch five years at the old wall</a>}
             <a className="neighborhood-demo" href="#virtual-player" onClick={() => rememberParcel(selectedParcel)}>Watch virtual player build</a>
           </div>
           {(stream.tiles.length<25 || !frameReady) && <div className="after-world-loading" role="status">{stream.error ?? (stream.tiles.length<25 ? `Preparing neighborhood · ${stream.tiles.length}/25 parcels` : 'Rendering neighborhood…')}</div>}
           {stream.error && stream.active && <div className="after-stream-error" role="alert">{stream.error}</div>}
           {(mode !== 'plant' && (invalid || mode === 'move')) && <div className={`builder-placement-hint ${invalid ? 'is-invalid' : ''}`} aria-live="polite">{hover && invalid ? invalid : mode === 'build' ? 'Click to place · R to rotate footprint' : mode === 'plant' ? seedKind === 'ivy' ? 'Ready · Click this building to plant ivy' : `Ready · Click to plant ${SEEDS[seedKind].name.toLowerCase()}` : mode === 'move' ? 'Click a new position · Esc to cancel' : mode === 'select' ? 'Click a building or seed marker to edit' : 'Arrow keys or drag to explore'}</div>}
-          <div className="after-scene-toolbar"><select disabled={stream.pending || !frameReady} aria-label="Walk to a landmark" value="" onChange={e=>{
+          <div className="after-scene-toolbar"><select disabled={stream.pending || !frameReady} aria-label="Walk to a landmark" title="Last destination" value={destination} onChange={e=>{
+            setDestination(e.target.value)
             const [x,z]=e.target.value.split(',').map(Number)
             setJump({x,z,walk:true})
           }}>
             <option value="" disabled>Walk to…</option><option value="0,4">Old railway</option>
             {world.seed==='wetland-9' && <option value="-30,-30">Ruined greenhouse</option>}
             {stops.map(stop=><option key={stop.label} value={stop.x+','+stop.z}>{stop.label}</option>)}
-          </select><span>Click land to select · Drag to explore</span><button type="button" onClick={() => setCameraRevision((v) => v + 1)}><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M3 10a9 9 0 1 1 2.6 8.4M3 4v6h6" /></svg><span>Reset view</span></button></div>
+          </select><span>Click land to select · Drag to explore</span><button type="button" onClick={() => { setDestination(''); setPicked(null); setJump({x: homeParcel[0] * CHUNK_SIZE, z: homeParcel[1] * CHUNK_SIZE}); setCameraRevision(v => v + 1) }}><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M3 10a9 9 0 1 1 2.6 8.4M3 4v6h6" /></svg><span>Return to my parcel</span></button></div>
         </section>
       <DebugPanel debug={debug} setDebug={setDebug} field={habitatField} setField={setHabitatField} entry={stream.active} config={config} pending={stream.pending} onCompare={openComparison} onBuildings={openBuildings} selectedResidential={selectedBuilding?.type === 'apartment'} />
       <aside className={`builder-panel${ecosystemExpanded ? '' : ' is-collapsed'}`} aria-label="Ecosystem controls">
         <button className="builder-panel-toggle world-disclosure" type="button" aria-expanded={ecosystemExpanded} aria-controls="ecosystem-panel-body" onClick={() => setEcosystemExpanded(value => !value)}><span>Ecosystem</span><DisclosureChevron /></button>
         <div className="builder-panel-body" id="ecosystem-panel-body" hidden={!ecosystemExpanded}>
         <div className="builder-panel-content">
-          <EcosystemControls season={season} setSeason={setSeason} config={config} update={updateSetting} year={year} currentYear={world.year} setYear={changeYear} playing={playing} setPlaying={setPlaying} speed={speed} setSpeed={setSpeed} dayClock={dayClock} stats={stats} entry={stream.active} pending={stream.pending} applyBuildings={(values) => { edit(current => reshapeStarterBuildings(current, values)); setSettings(current => ({ ...current, ...values })); setNotice('Starter buildings updated. Undo restores the previous layout.') }} generateWorld={(seed) => { edit(() => world.wallGarden ? { ...newPlayerWorld(), seed, wallGarden: true, emptyStart: true } : withStarterPlanting(withStarterNeighborhood({ ...newPlayerWorld(), seed }))); navigate(0, 0, true); setNotice('New world generated. Undo restores your previous world.') }} />
+          <EcosystemControls season={season} setSeason={setSeason} config={config} update={updateSetting} year={year} currentYear={world.year} setYear={changeYear} playing={playing} setPlaying={setPlaying} speed={speed} setSpeed={setSpeed} dayClock={dayClock} stats={stats} entry={stream.active} pending={stream.pending} canApplyBuildings={hasStarterLayout(world)} applyBuildings={applyStarterLayout} generateWorld={(seed) => { edit(() => world.wallGarden ? { ...newPlayerWorld(), seed, wallGarden: true, emptyStart: true } : withStarterPlanting(withStarterNeighborhood({ ...newPlayerWorld(), seed }))); navigate(0, 0, true); setNotice('New world generated. Undo restores your previous world.') }} />
           <details className="bird-guide"><summary>Birds & habitat</summary><p>Mature meadows provide food. Trees and intact roofs offer resting spots. Rested birds can cross into neighboring parcels to feed or perch. Plant a meadow across the street to give them a new daytime destination.</p><p>Build, plant, or remove a habitat to change their choices. Open Debug → Agent decisions, or click a bird in Explore or Select to inspect it.</p></details>
           <a href="#overview" aria-label="Back to home" title="Back to home" className="ecosystem-home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true"><path d="m3 10 9-7 9 7M5 9v11h5v-6h4v6h5V9" /></svg><span>Home</span></a>
           <div className="builder-save"><i />{saveStatus}<span>{totalBuildings} structures · {totalPlants} plantings</span></div>

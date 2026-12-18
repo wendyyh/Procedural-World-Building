@@ -40,15 +40,25 @@ export function planGardenVisit(model, config, { wallPerches = true } = {}) {
   let reason = ''
   const wallColumn = Math.round((x-wall.x)/.88+1.5)
   const onWall = wallColumn>=0 && wallColumn<4 && Math.abs(z-wall.z)<=.23
-  if(onWall) reason='The seed landed on the wall coping.'
-  else if(occupied(model,x,z)) reason='The seed landed on a building.'
-  else if(y<=waterHeight(config)) reason='The landing site is underwater.'
-  else if(model.barrier[cell]>.6 || Math.abs(z-railZ(x,z))<1) reason='There is no rooting bed on this paved or track surface.'
+  let surface = 'soil'
+  if (onWall) {
+    surface = 'wall coping'
+    reason = 'The seed landed on the wall coping.'
+  } else if (occupied(model,x,z)) {
+    surface = 'building'
+    reason = 'The seed landed on a building.'
+  } else if (y <= waterHeight(config)) {
+    surface = 'water'
+    reason = 'The landing site is underwater.'
+  } else if (model.barrier[cell] > .6 || Math.abs(z-railZ(x,z)) < 1) {
+    surface = 'paving or track'
+    reason = 'There is no rooting bed on this paved or track surface.'
+  }
   else if(field.soil<.32) reason='The soil is too poor for germination.'
   else if(field.wetness<.28) reason='The soil is too dry for germination.'
   else if(field.light<.18) reason='Too little light reaches the seed.'
   const roof = wildlife.obstacles.find(b=>Math.abs(x-b.x)<b.width/2 && Math.abs(z-b.z)<b.depth/2)
-  const landing={x,z,y:roof ? roofSurfaceAt(roof,x,z) : onWall ? wall.y+(wallColumn===3?.76:1.14) : Math.max(y,waterHeight(config)),field}
+  const landing={x,z,surface,y:roof ? roofSurfaceAt(roof,x,z) : onWall ? wall.y+(wallColumn===3?.76:1.14) : Math.max(y,waterHeight(config)),field}
   return {...base,source,perch,path,heading,landing,reason,sprout:reason?null:3+Number(field.wetness<.48)+Number(field.soil<.48)}
 }
 

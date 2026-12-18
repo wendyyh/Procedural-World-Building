@@ -1,3 +1,4 @@
+import { useRef } from 'react'
 import { EXPERIMENTS, experimentHref } from './experiments.js'
 import { ExperimentArtwork } from './ExperimentArtwork.jsx'
 import { KitIcon } from './features/after-us/KitIcon.jsx'
@@ -23,6 +24,7 @@ function ExperimentCard({ experiment }) {
 }
 
 export function Overview() {
+  const yearLabel = useRef(null)
   return (
     <main className="portfolio-page overview-page">
       <section className="overview-hero">
@@ -30,7 +32,7 @@ export function Overview() {
           <p className="eyebrow">Procedural world builder</p>
           <h1>After Us</h1>
           <p className="overview-subtitle">Who inherits the places we build?</p>
-          <p className="overview-lead">Follow a berry from shrub to perch, then see what grows where it lands. Or build a parcel and watch birds settle around it.</p>
+          <p className="overview-lead">This miniature follows an abandoned city. Follow one berry at the old garden wall, then build a habitat in your own neighborhood.</p>
           <div className="overview-actions">
             <a className="primary-link" href="#field-study">Follow a seed <span aria-hidden="true">↗</span></a>
             <div className="overview-secondary-links">
@@ -40,8 +42,8 @@ export function Overview() {
           </div>
         </div>
         <div className="overview-visual">
-          <WorldPreview />
-          <span className="preview-gesture">Drag to orbit · Double-click to reset</span>
+          <WorldPreview yearLabel={yearLabel} />
+          <span className="preview-gesture">City study · Year <b ref={yearLabel}>…</b> / 80 · Drag to orbit</span>
         </div>
       </section>
       <section className="kit-guide" aria-label="Your starting kit">

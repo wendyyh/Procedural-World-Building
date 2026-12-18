@@ -198,6 +198,8 @@ for (const obstacles of [[hostRoof, nextRoof], [hostRoof, nextRoof, { x: hostRoo
     assert.notEqual(excluded.perch?.name, 'old wall')
     if (seed === 'courtyard-8') {
       assert.deepEqual(excluded.source, allowed.source)
+      assert.equal(allowed.landing.surface, 'wall coping')
+      assert.equal(excluded.landing.surface, 'soil')
       assert.match(allowed.reason, /wall coping/)
       assert.equal(excluded.sprout, 3)
     } else if (seed === 'after-us-city') {
@@ -209,6 +211,7 @@ for (const obstacles of [[hostRoof, nextRoof], [hostRoof, nextRoof, { x: hostRoo
     } else {
       assert.match(allowed.reason, /wall coping/)
       assert.match(excluded.reason, /underwater/)
+      assert.equal(excluded.landing.surface, 'water')
     }
   }
 }

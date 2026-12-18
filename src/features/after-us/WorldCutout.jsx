@@ -114,7 +114,7 @@ function PreviewCamera({ reducedMotion }) {
   return <OrbitControls ref={controls} target={[0, 1.4, 0]} enablePan={false} enableZoom={false} enableDamping={!reducedMotion} dampingFactor={0.08} rotateSpeed={0.65} minPolarAngle={0.65} maxPolarAngle={1.2} />
 }
 
-function Evolution({ data, animation, fadeRef, active, reducedMotion }) {
+function Evolution({ data, animation, fadeRef, yearLabel, active, reducedMotion }) {
   const elapsed = useRef(0), previousTime = useRef(null), lastShadow = useRef(-1)
   const { invalidate, gl } = useThree()
   const [structureYear, setStructureYear] = useState(reducedMotion ? 60 : 0)
@@ -169,7 +169,10 @@ function Evolution({ data, animation, fadeRef, active, reducedMotion }) {
     if (fadeRef.current) {
       fadeRef.current.style.opacity = String(frame.opacity)
       const year = String(Math.round(frame.year))
-      if (fadeRef.current.dataset.year !== year) fadeRef.current.dataset.year = year
+      if (fadeRef.current.dataset.year !== year) {
+        fadeRef.current.dataset.year = year
+        if (yearLabel?.current) yearLabel.current.textContent = year
+      }
     }
   }, -2)
   return <>
@@ -182,7 +185,7 @@ function Evolution({ data, animation, fadeRef, active, reducedMotion }) {
   </>
 }
 
-const CutoutScene = memo(function CutoutScene({ active, reducedMotion, fadeRef }) {
+const CutoutScene = memo(function CutoutScene({ active, reducedMotion, fadeRef, yearLabel }) {
   const data = useMemo(getData, [])
   const animation = useRef(null)
   if (!animation.current) animation.current = { snapshot: createPreviewSnapshot(data), tick: 0 }
@@ -207,7 +210,7 @@ const CutoutScene = memo(function CutoutScene({ active, reducedMotion, fadeRef }
       `} />
     </mesh>
     <PreviewCamera reducedMotion={reducedMotion} />
-    <Evolution data={data} animation={animation} fadeRef={fadeRef} active={active} reducedMotion={reducedMotion} />
+    <Evolution data={data} animation={animation} fadeRef={fadeRef} yearLabel={yearLabel} active={active} reducedMotion={reducedMotion} />
   </Canvas>
 })
 

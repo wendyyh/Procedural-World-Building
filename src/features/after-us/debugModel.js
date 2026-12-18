@@ -2,7 +2,7 @@ import { habitat } from './worldModel.js'
 
 export const DEBUG_DEFAULTS = { habitat: false, structure: false, agents: false }
 export const HABITAT_FIELDS = {
-  light: { label: 'Light', key: 'light', low: '#737f8a', high: '#e8cd8b' },
+  light: { label: 'Model light', key: 'light', low: '#737f8a', high: '#e8cd8b' },
   moisture: { label: 'Moisture', key: 'wetness', low: '#c2a879', high: '#4b9c98' },
   soil: { label: 'Soil', key: 'soil', low: '#a6a7a2', high: '#7f9554' },
 }

@@ -131,3 +131,10 @@
 }
 
 .parcel-seed-label { color: #3e4934; background: #faf4df; border: 1px solid #a6aa90; border-radius: 18px; padding: 4px 8px; font: 12px system-ui; box-shadow: 0 2px 9px #38362933; }
+
+.parcel-touch-tip { display: none; }
+@media (pointer: coarse) {
+  .parcel-camera-tip { display: none; }
+  .parcel-bench footer { flex-wrap: wrap; }
+  .parcel-touch-tip { display: inline; }
+}

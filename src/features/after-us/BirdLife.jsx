@@ -122,6 +122,7 @@ export function BirdLife({ onSeedDrop, tiles, config, focus, dayClock, mode, onR
   }
   const path = open ? birdFlightPath(report) : []
   const target = open && report?.state !== 'departed' && report?.state !== 'searching' && report?.target
+  const placed = spots => spots.filter(spot => spot.source && !/^starter(?:-plant)?\//.test(spot.source.id)).length
   const destination = target && birdTargetLabel(target, false)
   return <group visible={!historical}>
     <instancedMesh ref={seeds} args={[null,null,MAX_BIRDS+1]} frustumCulled={false} raycast={()=>null}><sphereGeometry args={[1,8,6]}/><meshStandardMaterial color="#ad6533"/></instancedMesh>
@@ -140,7 +141,8 @@ export function BirdLife({ onSeedDrop, tiles, config, focus, dayClock, mode, onR
     {open && parcelView && <Html fullscreen calculatePosition={screenPosition} style={{ pointerEvents: 'none' }} zIndexRange={[10, 0]}>
       <aside className="parcel-bird-notes" aria-label="Parcel birdwatching">
         <header><strong>Birdwatching · {roster.length}</strong><button aria-label="Close birdwatching" onClick={close}>×</button></header>
-        <p>{habitat.food.length} feeding spots · {habitat.perches.length} perches</p>
+        <p>Your additions · {placed(habitat.food)} feeding spots · {placed(habitat.perches)} perches<br />
+          Existing habitat · {habitat.food.length - placed(habitat.food)} feeding spots · {habitat.perches.length - placed(habitat.perches)} perches</p>
         {!habitat.food.length && <p>{tiles.some(({ model }) => model.plantedSeeds?.some(p => p.kind === 'meadow')) ? 'The meadow has no feeding spots yet. Let it grow on dry ground.' : 'Plant a wild meadow and let it grow for food.'}</p>}
         {!habitat.perches.length && <p>Build a room or grow a birch for a perch.</p>}
         {habitat.capacity > 0 && !roster.length && <p>Habitat is ready. Watch for an arrival.</p>}

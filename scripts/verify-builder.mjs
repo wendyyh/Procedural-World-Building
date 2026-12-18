@@ -154,7 +154,10 @@ console.log('Established greenery, migration preservation, and persistent remova
 const changedLayout = reshapeStarterBuildings(garden, { ...DEFAULT_WORLD, buildingLayout: 'streets', buildingDensity: 2, buildingHeight: 1.5, buildingMaterial: 'concrete' })
 assert.ok(parsePlayerWorld(JSON.stringify(changedLayout)), 'Applied starter layout is a valid save')
 assert.notDeepEqual(changedLayout.districts['0:0'].buildings, garden.districts['0:0'].buildings, 'Layout settings reshape starter structures')
+const emptyLayout = newPlayerWorld()
+assert.equal(reshapeStarterBuildings(emptyLayout, DEFAULT_WORLD), emptyLayout)
 const protectedWorld = reshapeStarterBuildings(world, { ...DEFAULT_WORLD, buildingLayout: 'clustered' })
+assert.equal(protectedWorld, world, 'Custom parcels stay out of starter layout generation')
 for (const [key, parcel] of Object.entries(world.districts)) {
   for (const b of parcel.buildings) assert.deepEqual(protectedWorld.districts[key].buildings.find(v => v.id === b.id), b)
   for (const p of parcel.plants) assert.deepEqual(protectedWorld.districts[key].plants.find(v => v.id === p.id), p)

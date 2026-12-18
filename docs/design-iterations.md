@@ -38,6 +38,26 @@ The coastal prototype tried the building rules on three islands. Boat sheds need
 
 ![Prototype atlas with three labeled islands, a moisture overlay at 54 percent opacity and the shared environmental controls.](assets/screenshots/archipelago-moisture.jpg)
 
+## Reading the ground where the berry lands
+
+The first comparison traced two flights. The revised view frames the landing area more closely and records the surface beside each selected perch. On `courtyard-8`, the wall catches one berry on its coping while a second lands in soil and puts out leaves in year 3. On `wetland-9`, the two paths still coincide. The neighborhood now offers a five-year replay at its own old wall.
+
+An A/B humidity check revealed that the parcel-wide coverage reading stayed fixed while individual ferns changed. Both views now mark one root and show its modeled growth beside the local field reading. Empty ground uses the same centre sample in both runs. Empty structure populations have no condition percentage, and the starter-layout action applies only to parcels with editable starter structures.
+
+## From watching one berry to building habitat
+
+The city miniature now shows the year from its own 80-year succession clock. Reviewing the intermediate years revealed black silhouettes where roof plants had just emerged. Initializing their instance colors before the first draw restores the sage and grass tones already assigned to those species.
+
+The garden study starts with the bird at the shrub. Its label follows the flight, then gives way to the perch and the landing. Visitors can jump to the paired results, and reduced-motion visitors arrive at the results directly. The wetland garden still sends both berries to the same spot.
+
+![Courtyard garden with the current flight to soil, the previous flight to the wall coping, and the two modeled seed outcomes.](assets/screenshots/garden-paired-outcomes.jpg)
+
+The first room introduces the roof as a perch. The first meadow introduces food. Room settings sit behind a disclosure, fern samples show relative vigor, and unavailable sites give their placement reason. Birdwatching separates additions from existing habitat. Advancing the parcel changes its saved year. Replaying the garden visit opens a temporary observation.
+
+In the neighborhood, the map identifies the viewed parcel and year, remembers the landmark destination and offers a return to the edited parcel. The temporary player's current action and its outcome appear together. Its candidate map, scores and site priority remain available in **Trace decision**.
+
+The neighborhood opens with the map in view. Opening **Ecosystem** now reveals the environment, season, building decay, vegetation growth and world generation controls together, with time and lighting first. Visitors can collapse each group independently while comparing settings.
+
 ## What a reviewer can replay
 
 The final film pairs each demonstration with a chapter and timed narration. A public web build opens the same interactive studies, so a reviewer can repeat the comparisons in the film. The repository guide adds the learning journey and links all nine studies to their controls, screenshots and notes. [Film and narration](../README.md#final-submission) · [Public submission links](https://github.com/wendyyh/Procedural-World-Building/commit/e7056bf) · [Nine-study retrospective](https://github.com/wendyyh/Procedural-World-Building/commit/d9df48b)

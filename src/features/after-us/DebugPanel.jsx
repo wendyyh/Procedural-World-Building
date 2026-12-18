@@ -23,7 +23,7 @@ export function DebugPanel({ debug, setDebug, field, setField, entry, config, pe
         {debug.habitat && <div className="debug-detail">
           <label>Habitat field<select value={field} onChange={event => setField(event.target.value)}>{Object.entries(HABITAT_FIELDS).map(([key, value]) => <option key={key} value={key}>{value.label}</option>)}</select></label>
           <div className="debug-gradient" style={{ background: `linear-gradient(to right, ${HABITAT_FIELDS[field].low}, ${HABITAT_FIELDS[field].high})` }} /><div className="debug-scale"><span>0 · Low</span><span>1 · High</span></div>
-          <p>Model values · vegetation hidden to expose the field.</p>
+          <p>{field === 'light' ? 'Model light includes building and railway shade. Moving daylight changes the visible shadows.' : 'Ground colors show the sampled habitat field.'}</p>
           <p>{pending ? 'Updating parcel…' : summary ? `Parcel ${entry.model.key}: min ${summary.min}% · mean ${summary.mean}% · max ${summary.max}%` : 'Preparing the parcel…'}</p>
           <button type="button" disabled={pending || !entry} onClick={onCompare}>Compare environments ↗</button>
         </div>}

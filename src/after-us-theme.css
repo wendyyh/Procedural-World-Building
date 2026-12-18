@@ -152,3 +152,27 @@
   .builder-world .builder-hotbar kbd { color: #515e49; }
   .parcel-studio .parcel-time button { min-height: 36px; }
 }
+
+.preview-gesture b { display: inline-block; min-width: 2ch; font-variant-numeric: tabular-nums; text-align: right; }
+.builder-world .world-overview-link { color: var(--au-leaf-ink); pointer-events: auto; text-underline-offset: 2px; }
+.builder-world .builder-parcel-label > span, .builder-world .builder-parcel-label > small { font-size: 11px; letter-spacing: .025em; }
+.builder-world .builder-parcel-label > small { color: #465242; grid-column: 1 / -1; }
+.builder-world .builder-parcel-label { height: auto; }
+.builder-world .world-debug:not(.with-agents) { top: 166px; }
+.builder-world .builder-stage[aria-busy=true] { background: radial-gradient(ellipse at 55% 66%, #d6d7bd, #eceadd 67%); }
+.virtual-player-panel .player-last-change { padding-left: 9px; border-left: 2px solid var(--au-leaf-edge); }
+@media (max-width: 640px) {
+  .parcel-studio .parcel-header, .parcel-studio .parcel-location { flex-wrap: wrap; }
+  .parcel-studio .parcel-location { gap: 4px 8px; }
+  .parcel-studio .parcel-stage { grid-area: 2 / 1; }
+  .parcel-studio :is(.parcel-year,.shade-key) { top: 8px; }
+  .parcel-studio .shade-key { max-width: calc(100% - 118px); }
+  .builder-world .builder-parcel-label { width: min(215px, calc(100vw - 144px)); }
+  .builder-world .world-debug:not(.with-agents) { top: 174px; }
+  .builder-world .builder-parcel-label { top: 12px; bottom: auto; }
+  .builder-world .after-scene-toolbar { inset: auto 12px 68px; justify-content: space-between; font-size: 12px; }
+  .builder-world .after-scene-toolbar :is(button,select) { min-height: 40px; }
+  .builder-world .enter-parcel { inset: auto 12px 12px auto; transform: none; height: 46px; }
+  .builder-world .builder-dock:not([open]) { width: min(174px, 43vw); }
+  .builder-world:has(.builder-dock[open]) .after-scene-toolbar { display: none; }
+}

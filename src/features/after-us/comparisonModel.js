@@ -1,4 +1,4 @@
-import { advanceWorld } from './worldModel.js'
+import { advanceWorld, cellAt, habitat, plantGrowth, waterHeight } from './worldModel.js'
 import { createBirdHabitat } from './birdModel.js'
 
 export const COMPARISON_PARAMETERS = {
@@ -15,10 +15,15 @@ export function compareParcel(model, baseConfig, year, parameter, value) {
   const configB = { ...baseConfig, [parameter]: value }
   const baseline = advanceWorld(model, baseConfig, year)
   const variant = advanceWorld(model, configB, year, baseline.structures)
+  const root = model.candidates.shrubs.find(p => p.kind === 'fern' && p.distance === 0 && p.plantedAt <= year)
+  const x = root?.x ?? 0, z = root?.z ?? 0, cell = cellAt(x, z)
   const result = (config, snapshot) => {
     const tiles = [{ model, snapshot }]
-    const habitat = createBirdHabitat(tiles, config)
-    return { config, tiles, stats: snapshot.stats, food: habitat.food.length, perches: habitat.perches.length, capacity: habitat.capacity }
+    const birds = createBirdHabitat(tiles, config)
+    const field = habitat(model, cell, config, snapshot.environment)
+    const probe = { x, z, field, waterDepth: waterHeight(config) - model.heights[cell],
+      fernId: root?.sourceId ?? null, growth: root ? plantGrowth(root, 'shrubs', snapshot, config) : null }
+    return { config, tiles, probe, stats: snapshot.stats, food: birds.food.length, perches: birds.perches.length, capacity: birds.capacity }
   }
   return { a: result(baseConfig, baseline), b: result(configB, variant) }
 }

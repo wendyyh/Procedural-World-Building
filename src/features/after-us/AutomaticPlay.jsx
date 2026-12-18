@@ -13,8 +13,8 @@ import { createDayClock } from './dayNight.js'
 const percent = value => Math.round(value * 100) + '%'
 const actionNames = { room: 'Choose a house site', meadow: 'Sow a meadow', birch: 'Plant a birch', wait: 'Let the habitat grow', move: 'Visit the next parcel', relocate: 'Find another building lot' }
 
-function EnvironmentReadout({ action, entry, config, priority, year, lastChange, done }) {
-  const [expanded, setExpanded] = useState(true)
+function EnvironmentReadout({ action, entry, config, priority, year, done }) {
+  const [expanded, setExpanded] = useState(false)
   const index = action?.x !== undefined ? cellAt(action.x, action.z) : null
   const shape = action?.shape
   return <details className="player-environment" open={expanded} onToggle={e => setExpanded(e.currentTarget.open)}>
@@ -31,7 +31,6 @@ function EnvironmentReadout({ action, entry, config, priority, year, lastChange,
         {action?.kind === 'wait' && <><dt>Simulation year</dt><dd>{year} → {year + action.years}</dd></>}
       </dl>
       {shape && priority === 'light' && <small>Light loss summed over affected survey cells.</small>}
-      {lastChange && <p><b>Last change</b> {lastChange}</p>}
       <small className="player-climate">Fixed for this run</small>
       <dl><dt>Sunlight</dt><dd>{percent(config.sunlight)}</dd><dt>Humidity</dt><dd>{percent(config.humidity)}</dd><dt>Soil quality</dt><dd>{percent(config.soilQuality)}</dd></dl>
     </section>
@@ -44,7 +43,7 @@ export function VirtualPlayerBuild({ seed, settings, season }) {
   const [message, setMessage] = useState('Surveying the starting parcel.')
   const [lastChange, setLastChange] = useState('')
   const [priority, setPriority] = useState('light')
-  const [showRules, setShowRules] = useState(true)
+  const [showRules, setShowRules] = useState(false)
   const [observe, setObserve] = useState(false)
   const [retry, setRetry] = useState(0)
   const [built, setBuilt] = useState([])
@@ -75,8 +74,8 @@ export function VirtualPlayerBuild({ seed, settings, season }) {
   const marker = action?.x === undefined ? null : [focus.x + action.x, districtGroundAt(entry.model, action.x, action.z) + .13, focus.z + action.z]
   const next = useCallback(() => {
     if (!action) return
-    if (action.kind === 'room') setLastChange(design.name + ' built at (' + action.x + ', ' + action.z + ').')
-    if (action.kind === 'meadow' || action.kind === 'birch') setLastChange((action.kind === 'meadow' ? 'Meadow sown' : 'Birch planted') + ' at (' + action.x + ', ' + action.z + ').')
+    if (action.kind === 'room') setLastChange(design.name + ' built. Its roof adds a place to perch.')
+    if (action.kind === 'meadow' || action.kind === 'birch') setLastChange(action.kind === 'meadow' ? 'Meadow sown. It can feed birds as it matures.' : 'Birch planted. Its branches can become perches.')
     if (action.kind === 'wait') setLastChange('Year ' + world.year + ' → ' + (world.year + action.years) + '.')
     if (action.kind === 'relocate') {
       if (!tourParcel(step,retry+1)) {
@@ -105,12 +104,14 @@ export function VirtualPlayerBuild({ seed, settings, season }) {
       <AfterUsScene tiles={stream.tiles} config={config} overlay="natural" siteMarker={marker} focus={cameraFocus} onFocus={setCameraFocus} jump={jump} dayClock={clock}
         debug={{ agents: observe }} editor={{ mode: 'explore', model: showRules && survey ? entry.model : null, fieldCells: showRules ? survey?.cells : undefined, habitatEditingDisabled: true, onObserve: () => setObserve(true), onCloseObserver: () => setObserve(false) }} />
     </section>
-    {!observe && <EnvironmentReadout action={action} entry={entry} config={config} priority={priority} year={world.year} lastChange={lastChange} done={done} />}
+    {!observe && <EnvironmentReadout action={action} entry={entry} config={config} priority={priority} year={world.year} done={done} />}
     <aside className="virtual-player-panel">
       <small>Virtual player · {built.length} / {housingDesigns.length} designs built</small>
-      <h2>{design.name}</h2>
-      <small>Parcel {cx}, {cz} · Year {world.year} · Temporary world</small>
+      <h2>{done ? design.name : actionNames[action?.kind] || 'Surveying the parcel'}</h2>
+      <small>{design.name} · Parcel {cx}, {cz} · Year {world.year}</small>
+      <small>Temporary world · This player surveys land for homes, food and perches.</small>
       <p role="status">{stream.error || action?.message || message}</p>
+      {lastChange && <p className="player-last-change"><b>Last change</b> · {lastChange}</p>}
       <small>{ready ? habitat.food.length + ' feeding spots · ' + habitat.perches.length + ' perches in this parcel' : 'Reading habitat…'}</small>
       <details className="tour-rules" open={showRules} onToggle={e => setShowRules(e.currentTarget.open)}>
         <summary>Trace decision</summary>
@@ -147,9 +148,10 @@ export function GardenVisit({ world, seed, settings, season }) {
   const tiles = useMemo(() => [{ model, snapshot: advanceWorld(model, config, shownYear) }], [model, config, shownYear])
   return <main className="after-world builder-world">
     <section className="after-stage builder-stage"><AfterUsScene parcelView tiles={tiles} config={config} focus={focus} dayClock={dayClock} gardenVisit={visit} gardenTime={clock.time} /></section>
-    <aside className="virtual-player-panel"><small>Automatic observation · Year {shownYear}</small><h2>The old garden wall</h2>
+    <aside className="virtual-player-panel"><small>Parcel 0, 0 · Temporary observation · Year {shownYear}</small><h2>The old garden wall</h2>
       <p role="status">{gardenNote(clock.time, visit)}</p>
       <div>{!clock.running && <button onClick={clock.start}>Watch five more years</button>}
-        <button onClick={() => { location.hash = 'parcel' }}>Return to my parcel</button></div>
+        <button onClick={() => { location.hash = 'parcel' }}>Open my saved parcel</button>
+        <button onClick={() => { location.hash = 'world' }}>Return to neighborhood</button></div>
     </aside></main>
 }
