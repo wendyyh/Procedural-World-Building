@@ -24,7 +24,7 @@ After Us explores generative world design through seeded randomness, coherent no
 | Where to go | What it covers |
 | --- | --- |
 | [Final submission](#final-submission) | The interactive project, film and two narration scripts. |
-| [Learning journey](docs/learning-journey.md) | The first terrain study, the hillside placement problem and the final paired experiment. |
+| [Learning journey](docs/learning-journey.md) | What each of the nine experiments taught, from Noise Lab through Worldlines, and how the hillside placement problem and garden wall comparison shaped After Us. |
 | [Run locally](#run-locally) · [Application routes](#explore-the-application) | Start a local copy or go directly to a study. |
 | [After Us world](#after-us-world) | Building, planting and inspecting habitat fields, generated structures and bird decisions. |
 | [Overview cutout](#overview-cutout) · [Procedural systems](#procedural-systems) | How the landing scene grows and which rules connect the simulation. |

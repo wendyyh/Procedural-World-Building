@@ -2,11 +2,35 @@
 
 After Us began with an orbitable scene and ended with a question a visitor can test: can a wall change where a bird drops a seed, and whether that seed grows? The examples below trace the design decisions through the project history.
 
-## From a mesh to a repeatable landscape
+## Nine experiments behind After Us
 
-The first scene contained sample geometry. Terrain Field introduced a seed, noise frequency and multiple octaves to control the shape of an island. A 2D height map and a 3D mesh read the same field. Holding the seed fixed made it possible to see what an erosion pass did to a ridge. That same comparison method became central to the final project. [First scene](https://github.com/wendyyh/Procedural-World-Building/commit/29df91f) · [Terrain Field and its controls](studies/terrain-field.md)
+The first prototype was a scene with sample geometry and an orbit camera. The nine studies below are in the order visitors see them in the portfolio. Each isolates a question that is harder to answer once terrain, buildings, plants and birds all share the screen. [First scene](https://github.com/wendyyh/Procedural-World-Building/commit/29df91f) · [Interactive experiment index](https://after-us-sigma.vercel.app/#experiments)
+
+### Finding a landscape and deciding what belongs on it
+
+**01 · Noise Lab.** What makes a patch of numbers read as a ridge? Switch from white noise to simplex at the same seed and watch the grayscale map alongside the displaced grid. Neighboring simplex samples form continuous shapes. Because both views use the same samples, a bright band on the map can be traced to a particular ridge. That habit of showing the underlying field alongside the landscape returns in the habitat debug view. [Try Noise Lab](https://after-us-sigma.vercel.app/#experiments/noise) · [Study notes and screenshot](studies/noise-lab.md)
+
+**02 · Terrain Field.** Keep the island seed fixed and toggle thermal erosion. Material moves off steep slopes, and the survey reports how much moved. Changing the seed at the same time would make it hard to tell what erosion did. The fixed-seed comparison became a way to explain a design change, from reshaping this island to comparing two perch conditions in the final world. [Try Terrain Field](https://after-us-sigma.vercel.app/#experiments/terrain) · [Study notes and screenshot](studies/terrain-field.md)
 
 ![Terrain Field showing the island and the survey used to inspect its heights.](assets/screenshots/terrain-field.jpg)
+
+**03 · Scattering Studio.** A target tree count says little about where those trees belong. Tighten the slope limit or raise the required clearance above water and fewer candidate sites qualify. Switching on a clustering mask then changes the pattern across eligible ground. After Us asks a related question at a smaller scale: once the player plants a fern, what conditions does that particular root experience? [Try Scattering Studio](https://after-us-sigma.vercel.app/#experiments/scatter) · [Study notes and screenshot](studies/scattering-studio.md)
+
+### Shaping a route, following it and looking below the surface
+
+**04 · Pathways.** Drag one control point on the plan and follow its bend in the 3D view. Road mode levels a corridor around the spline. River mode cuts a channel whose width and depth can be adjusted separately. A route occupies a strip of land, which also explains why the parcel builder checks an entire house footprint against streets and waterways. [Try Pathways](https://after-us-sigma.vercel.app/#experiments/paths) · [Study notes and screenshot](studies/pathways.md)
+
+**05 · Flow Field.** Open river mode after editing a bend in Pathways. The particles follow the current spline. Arrows expose the direction at each point, while longer trails show where those local directions take a particle over time. The final bird inspector answers a similar visual question for a different model: its route shows where the bird is going, and its decision history explains why it chose that destination. [Try Flow Field](https://after-us-sigma.vercel.app/#experiments/flow) · [Study notes and screenshot](studies/flow-field.md)
+
+**06 · Voxel World.** A height map can give a hilltop one elevation, but it cannot also describe a tunnel directly below it. This study assigns density throughout a volume. Change the order of an overlapping solid and a tunnel cut, then move the cross-section through them to see which material survives. Voxel sculpting remains a standalone exploration. The neighborhood uses a height field for the ground and separate geometry for its buildings. [Try Voxel World](https://after-us-sigma.vercel.app/#experiments/voxel) · [Study notes and screenshot](studies/voxel-world.md)
+
+### Making a rule visible
+
+**07 · Shader Lab.** The same hillside tells two different stories when colored by elevation or by slope. A high plateau stands out in the elevation ramp, while its steep edge stands out in slope analysis. Switching the material leaves the terrain samples in place. After Us uses this same inspection technique for light, moisture and soil: select a field and read it on the parcel where a plant grows. [Try Shader Lab](https://after-us-sigma.vercel.app/#experiments/shaders) · [Study notes and screenshots](studies/shader-lab.md)
+
+**08 · Branching Forms.** Hide the foliage and increase the grammar by one iteration. The skeleton reveals which segments split and how branch angle and length decay shape the canopy. Switching viewing distance shows how many branches and leaves can be omitted while the silhouette remains legible. The tree and wall-ivy grammars are standalone studies. In the final parcel, ivy instead follows the wall the player gives it, so moving its host moves the planting too. [Try Branching Forms](https://after-us-sigma.vercel.app/#experiments/branching) · [Study notes and screenshot](studies/branching-forms.md)
+
+**09 · Worldlines.** Five decisions, each with two choices, produce 32 possible endings. Reuse a seed and path code to reproduce an ending, then change the last choice to see how the same starting history can diverge. The garden wall experiment narrows that question to one decision a visitor can inspect on screen: with the same shrub and ground, what changes when the bird loses access to the wall perch? [Try Worldlines](https://after-us-sigma.vercel.app/#experiments/worldlines) · [Study notes and screenshot](studies/worldlines.md)
 
 ## From a generated neighborhood to a player's decision
 
