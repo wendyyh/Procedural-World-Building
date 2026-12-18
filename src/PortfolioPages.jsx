@@ -30,11 +30,11 @@ export function Overview() {
           <p className="eyebrow">Procedural world builder</p>
           <h1>After Us</h1>
           <p className="overview-subtitle">Who inherits the places we build?</p>
-          <p className="overview-lead">Draw a room, plant beside its walls, and follow the birds that feed and rest there years later.</p>
+          <p className="overview-lead">Follow a berry from shrub to perch, then see what grows where it lands. Or build a parcel and watch birds settle around it.</p>
           <div className="overview-actions">
-            <a className="primary-link" href="#world">Build your world <span aria-hidden="true">↗</span></a>
+            <a className="primary-link" href="#field-study">Follow a seed <span aria-hidden="true">↗</span></a>
             <div className="overview-secondary-links">
-              <a className="text-link" href="#field-study">Study the old garden wall <span aria-hidden="true">↗</span></a>
+              <a className="text-link" href="#parcel">Build a parcel <span aria-hidden="true">↗</span></a>
               <a className="text-link" href="#experiments">Explore the experiments <span aria-hidden="true">↗</span></a>
             </div>
           </div>

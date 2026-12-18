@@ -14,6 +14,12 @@
 .perch-map-landing { transform: translate(18%, 95%); color: #743e25; border-color: #b18d6a; }
 .perch-scene-tag span { padding-left: 10px; border-left: 1px solid var(--au-edge); }
 .perch-figure figcaption { display: flex; align-items: start; justify-content: space-between; gap: 14px; padding: 15px 0; }
+.perch-key { display: flex; flex-wrap: wrap; gap: 6px 20px; padding: 9px 0; border-top: 1px solid var(--au-edge); font: 500 12px/1.5 var(--au-mono); }
+.perch-key span { display: inline-flex; align-items: center; gap: 8px; }
+.perch-key i { width: 24px; border-top: 3px solid #874222; position: relative; }
+.perch-key i::after { content: ''; position: absolute; top: -5px; right: -1px; width: 7px; height: 7px; border: 2px solid #874222; border-radius: 50%; background: var(--au-paper); }
+.perch-key .previous { border-top: 2px dashed #345a68; }
+.perch-key .previous::after { border-color: #345a68; border-radius: 0; transform: rotate(45deg); }
 .perch-caption p { margin: 4px 0 0; font-size: 15px; line-height: 1.5; }
 .perch-study button, .perch-seed select { background: #fcfaf2; color: var(--au-leaf-ink); border: 1px solid var(--au-edge); border-radius: 4px; padding: 9px 12px; font: 600 13px/1.3 Manrope, system-ui, sans-serif; cursor: pointer; }
 .perch-study button:enabled:hover, .perch-seed select:hover { border-color: var(--au-leaf-ink); }

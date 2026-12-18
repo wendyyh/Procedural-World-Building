@@ -49,7 +49,7 @@ export function tourParcel(step, retry) {
 
 export function choosePlayerAction(model, config, stop, built, habitat, year, priority = 'light') {
   const { design } = tour[stop]
-  const decision = built ? habitatAction(model, habitat, year, config) : { kind: 'room', message: design.name + ' · ' + design.detail }
+  const decision = built ? habitatAction(model, habitat, year, config) : { kind: 'room' }
   const { kind } = decision
   if (kind === 'move' || kind === 'wait') return decision
   let site = null, runnerUp = null, eligible = 0
@@ -85,7 +85,13 @@ export function choosePlayerAction(model, config, stop, built, habitat, year, pr
   const survey = { cells, eligible, rule, rejected, winner: site, runnerUp }
   if (!site && kind === 'room') return { kind: 'relocate', survey, message: 'Looking for a level lot large enough for ' + design.name + '.' }
   if (!site) return { kind: 'move', survey, message: 'No suitable ' + kind + ' site on this parcel. Continue the survey.' }
-  return { ...decision, survey, x: site.x, z: site.z, ...(kind === 'room' ? { shape } : {}) }
+  if (kind === 'room') {
+    const criterion = priority === 'light' ? 'adds the least shade' : 'is closest to the parcel centre'
+    const message = eligible === 1 ? 'This is the only surveyed site that fits this house.' :
+      `Of the ${eligible} sites that fit this house, this one ${criterion}.`
+    return { kind, message, survey, x: site.x, z: site.z, shape }
+  }
+  return { ...decision, survey, x: site.x, z: site.z }
 }
 
 export function applyPlayerAction(world, key, action, step) {

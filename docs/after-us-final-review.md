@@ -38,7 +38,7 @@ Open `#field-study`. A seed fixes the ground, water, wall, fence-post candidate,
 | `wetland-9` | Fence post. First leaves in year 3. | Same post, landing and year. | Wall access has no effect on this trip. |
 | `river-walk` | The seed lands on masonry. | The seed lands underwater. | Delivery succeeds twice and neither seed germinates. |
 
-Both captures below show `courtyard-8` at year 5 with the same camera. Follow the rust-colored line from the labeled berry shrub to each landing ring.
+In the live study, switch wall access to keep the previous flight in view as a dashed blue line with a diamond at its landing. A shared flight has a single trace. Both captures below show `courtyard-8` at year 5 with the same camera. Follow the rust-colored line from the labeled berry shrub to each landing ring.
 
 | Wall available | Wall excluded |
 | --- | --- |

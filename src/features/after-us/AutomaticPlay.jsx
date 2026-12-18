@@ -67,6 +67,11 @@ export function VirtualPlayerBuild({ seed, settings, season }) {
   const habitat = useMemo(() => entry && createBirdHabitat([entry], config), [entry, config])
   const action = useMemo(() => ready && !done ? choosePlayerAction(entry.model, config, stop, Boolean(house), habitat, world.year, priority) : null, [ready, done, entry, config, stop, house, habitat, world.year, priority])
   const survey = action?.survey
+  const houseSurvey = action?.kind === 'room'
+  function displayScore(score) {
+    if (!houseSurvey) return score.toFixed(3)
+    return Math.abs(score).toFixed(2) + (priority === 'centre' ? ' m' : '')
+  }
   const marker = action?.x === undefined ? null : [focus.x + action.x, districtGroundAt(entry.model, action.x, action.z) + .13, focus.z + action.z]
   const next = useCallback(() => {
     if (!action) return
@@ -114,9 +119,9 @@ export function VirtualPlayerBuild({ seed, settings, season }) {
             <option value="light">Preserve daylight</option><option value="centre">Near parcel centre</option></select></label>}
           {survey ? <>
             <p>{survey.eligible} of {survey.cells.length} sites pass the placement rules. Green passes · clay fails.</p>
-            <small>Maximize {survey.rule}</small>
-            {survey.winner && <p>Chosen ({survey.winner.x}, {survey.winner.z}) · {survey.winner.score.toFixed(3)}
-              {survey.runnerUp && <small>Next ({survey.runnerUp.x}, {survey.runnerUp.z}) · {survey.runnerUp.score.toFixed(3)}</small>}</p>}
+            <small>{houseSurvey ? (priority === 'light' ? 'Total added shade' : 'Distance to parcel centre') + ' · lower is better' : 'Maximize ' + survey.rule}</small>
+            {survey.winner && <p>Chosen ({survey.winner.x}, {survey.winner.z}) · {displayScore(survey.winner.score)}
+              {survey.runnerUp && <small>Next ({survey.runnerUp.x}, {survey.runnerUp.z}) · {displayScore(survey.runnerUp.score)}</small>}</p>}
             {Object.entries(survey.rejected).sort((a,b) => b[1]-a[1]).slice(0,1).map(([reason, count]) => <small key={reason}>{count} sites · {reason}</small>)}
           </> : <p>Local bird capacity = min({habitat.food.length} food, {habitat.perches.length} perches, {MAX_BIRDS} birds) = {habitat.capacity}.</p>}
         </>}

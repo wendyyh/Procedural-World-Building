@@ -73,7 +73,7 @@ Routes are URL fragments appended to the running application's address.
 
 ## After Us world
 
-**Build your world** opens the 5 × 5 neighborhood. Choose a parcel and select **Open parcel** to build there. Select **Watch virtual player build** to open a temporary world paused at its first survey. Under **Trace decision**, switch **House site priority** between **Preserve daylight** and **Near parcel centre** to compare the selected sites. Choose **Next action** to build at the selected site or **Run player** to continue automatically.
+**Follow a seed** opens the paired garden wall study. **Build a parcel** opens the parcel editor. To choose a different parcel, open **World** in the navigation. From the neighborhood, select **Watch virtual player build** to open a temporary world paused at its first survey. Under **Trace decision**, switch **House site priority** between **Preserve daylight** and **Near parcel centre** to compare the selected sites. Choose **Next action** to build at the selected site or **Run player** to continue automatically.
 
 - **Parcel placement** checks the whole footprint against protected land, streets, canals, railway corridors, buildings and planted roots. Sow on dry open ground or anchor ivy to a standing wall.
 - **Neighborhood free placement** allows overlapping buildings and planting on existing surfaces. Building footprints still keep protected hills and shorelines open. Ivy can trail on the ground or attach to a standing wall.

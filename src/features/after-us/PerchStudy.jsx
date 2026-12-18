@@ -19,23 +19,24 @@ function outcome(visit) {
   return 'First leaves in year ' + visit.sprout
 }
 
-function FlightTrace({ visit }) {
+function FlightTrace({ visit, previous = false }) {
   const flight = useMemo(() => visit.path?.map(p => [p.x, p.y + 0.08, p.z]), [visit])
   if (!flight) return null
   const { landing, perch, source } = visit
+  const ink = previous ? '#345a68' : '#874222'
   return <group>
-    <Html position={[source.x, source.y + 1.6, source.z]} center zIndexRange={[2, 1]} style={{ pointerEvents: 'none' }}>
+    {!previous && <Html position={[source.x, source.y + 1.6, source.z]} center zIndexRange={[2, 1]} style={{ pointerEvents: 'none' }}>
       <span className="perch-map-label perch-map-source">Berry shrub</span>
-    </Html>
-    <Line points={flight} color="#7d4125" lineWidth={2.5} />
+    </Html>}
+    <Line points={flight} color={ink} lineWidth={previous ? 2 : 3} dashed={previous} dashSize={0.35} gapSize={0.22} />
     <Line points={[[perch.x, perch.y, perch.z], [landing.x, landing.y + 0.08, landing.z]]}
-      color="#7d4125" lineWidth={2} dashed dashSize={0.14} gapSize={0.12} />
+      color={ink} lineWidth={previous ? 1.5 : 2} dashed dashSize={0.14} gapSize={0.12} />
     <mesh position={[landing.x, landing.y + 0.09, landing.z]} rotation={[-Math.PI / 2, 0, 0]}>
-      <ringGeometry args={[0.42, 0.52, 40]} /><meshBasicMaterial color="#aa5427" depthTest={false} />
+      <ringGeometry args={previous ? [0.58, 0.72, 4] : [0.42, 0.57, 40]} /><meshBasicMaterial color={ink} depthTest={false} />
     </mesh>
-    <Html position={[landing.x, landing.y + 0.08, landing.z]} center zIndexRange={[2, 1]} style={{ pointerEvents: 'none' }}>
+    {!previous && <Html position={[landing.x, landing.y + 0.08, landing.z]} center zIndexRange={[2, 1]} style={{ pointerEvents: 'none' }}>
       <span className="perch-map-label perch-map-landing">Seed landing</span>
-    </Html>
+    </Html>}
   </group>
 }
 
@@ -44,6 +45,7 @@ export function PerchStudy() {
   const [seed, setSeed] = useState(initialSeed)
   const [condition, setCondition] = useState(0)
   const [year, setYear] = useState(studyYear)
+  const [compared, setCompared] = useState(false)
   const [trace, setTrace] = useState(true)
   const clock = useGardenClock(year, setYear)
   const dayClock = useRef(createDayClock(15))
@@ -51,6 +53,10 @@ export function PerchStudy() {
   const model = useMemo(() => createDistrict(seed, 0, 0, config), [seed, config])
   const visits = useMemo(() => [planGardenVisit(model, config), planGardenVisit(model, config, { wallPerches: false })], [model, config])
   const visit = visits[condition]
+  const previous = visits[1 - condition]
+  const sharedFlight = Boolean(visit.path && previous.path && ['x', 'y', 'z'].every(axis =>
+      visit.source[axis] === previous.source[axis] && visit.perch[axis] === previous.perch[axis] &&
+      visit.landing[axis] === previous.landing[axis]))
   const shownYear = Math.floor(clock.time)
   const tiles = useMemo(() => [{ model, snapshot: advanceWorld(model, config, shownYear) }], [model, config, shownYear])
   const seeds = examples.includes(initialSeed) ? examples : [initialSeed, ...examples]
@@ -70,6 +76,7 @@ export function PerchStudy() {
         <div className="perch-scene" aria-label="Garden reconstruction with the selected perch condition">
           <AfterUsScene tiles={tiles} config={config} overlay="natural" focus={focus} comparisonView={view}
             dayClock={dayClock} gardenVisit={visit} gardenTime={clock.time}>
+            {trace && compared && !sharedFlight && <FlightTrace visit={previous} previous />}
             {trace && <FlightTrace visit={visit} />}
           </AfterUsScene>
           <div className="perch-scene-tag">{conditions[condition]}<span>Year {shownYear}</span></div>
@@ -80,17 +87,29 @@ export function PerchStudy() {
             else { setYear(0); clock.start() }
           }}>{clock.running ? 'Jump to year 5' : 'Replay flight'}</button>
         </figcaption>
+        {trace && compared && <div className="perch-key" role="status">
+          {sharedFlight ? <span><i className="current" /> Both conditions share this path and landing.</span> :
+            [visit, previous].map((run, index) => <span key={index}>
+              {run.path && <i className={index ? 'previous' : 'current'} />}
+              {index ? 'Previous' : 'Current'} · {conditions[index ? 1 - condition : condition]} · {run.perch?.name ?? 'no flight'}
+            </span>)}
+        </div>}
       </figure>
       <aside className="perch-notes" aria-label="Perch experiment">
         <label className="perch-seed">World seed
-          <select value={seed} onChange={event => { finish(); setSeed(event.target.value) }}>
+          <select value={seed} onChange={event => { finish(); setCompared(false); setSeed(event.target.value) }}>
             {seeds.map(value => <option key={value}>{value}</option>)}
           </select>
         </label>
         <fieldset className="perch-conditions"><legend>Can the bird perch on the wall?</legend>
           <p>The wall, shrubs and ground stay in place. Switch the bird’s access to the wall top.</p>
           <div>{conditions.map((label, index) => <button key={label} type="button" aria-pressed={condition === index}
-            onClick={() => setCondition(index)}>{label}</button>)}</div>
+            onClick={() => {
+              if (condition === index) return
+              finish()
+              setCompared(true)
+              setCondition(index)
+            }}>{label}</button>)}</div>
         </fieldset>
         <label className="perch-trace"><input type="checkbox" checked={trace} onChange={event => setTrace(event.target.checked)} /> Trace the flight and seed landing</label>
         <section className="perch-results" aria-label="Year 5 comparison"><h2>Year 5 comparison</h2>
